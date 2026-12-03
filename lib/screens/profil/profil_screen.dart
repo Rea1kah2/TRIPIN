@@ -15,6 +15,7 @@ import '../../widgets/theme_toggle_button.dart';
 import '../destinasi/favorit_screen.dart';
 import 'kredit_foto_screen.dart';
 import 'riwayat_destinasi_screen.dart';
+import 'tentang_aplikasi_screen.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -42,8 +43,16 @@ class ProfilScreen extends StatelessWidget {
         label: 'Riwayat Destinasi',
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const RiwayatDestinasiScreen()),
+          MaterialPageRoute(builder: (_) => const KreditFotoScreen()),
         ),
+      ),
+      (
+      icon: Icons.info_outline_rounded,
+      label: 'Tentang Aplikasi',
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const TentangAplikasiScreen()),
+      ),
       ),
       (
         icon: Icons.favorite_border,

@@ -39,6 +39,27 @@ class SemuaChip extends StatelessWidget {
   }
 }
 
+/// Chip pilihan serbaguna (filter, urutan, status) dengan gaya yang sama seperti [KategoriChip].
+class PilihanChip extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const PilihanChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _PilihChip(label: label, icon: icon, selected: selected, onTap: onTap);
+  }
+}
+
 class _PilihChip extends StatelessWidget {
   final String label;
   final IconData? icon;
