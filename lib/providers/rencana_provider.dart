@@ -1,6 +1,9 @@
+
 import 'package:flutter/foundation.dart';
+
 import '../data/dummy_rencana.dart';
 import '../models/rencana_perjalanan.dart';
+import '../models/pengeluaran.dart';
 import '../services/local_storage_service.dart';
 
 class RencanaProvider extends ChangeNotifier {
@@ -24,7 +27,8 @@ class RencanaProvider extends ChangeNotifier {
   List<RencanaPerjalanan> get daftarRencana =>
       List.unmodifiable(_daftarRencana);
 
-  /// Sinkronisasi akun aktif agar rencana perjalanan terisolasi per pengguna.
+  /// Sinkronisasi akun aktif agar rencana perjalanan
+  /// terisolasi per pengguna.
   Future<void> gantiUser(String? userId) async {
     if (userId == _userId && (_sudahDimuat || _sedangMemuat)) return;
     _userId = userId;
@@ -37,15 +41,20 @@ class RencanaProvider extends ChangeNotifier {
     _sedangMemuat = true;
 
     final sudahDiinisialisasi =
-        await _storage.rencanaSudahDiinisialisasi(userId: targetUserId);
+    await _storage.rencanaSudahDiinisialisasi(userId: targetUserId);
     if (_disposed || generasi != _generasi) return;
 
     if (!sudahDiinisialisasi) {
       _daftarRencana = List.from(dummyRencanaList);
-      await _storage.simpanRencana(_daftarRencana, userId: targetUserId);
+      await _storage.simpanRencana(
+        _daftarRencana,
+        userId: targetUserId,
+      );
     } else {
-      _daftarRencana = await _storage.muatRencana(userId: targetUserId);
+      _daftarRencana =
+      await _storage.muatRencana(userId: targetUserId);
     }
+
     if (_disposed || generasi != _generasi) return;
 
     _sudahDimuat = true;
@@ -70,6 +79,7 @@ class RencanaProvider extends ChangeNotifier {
   void perbaruiRencana(RencanaPerjalanan rencana) {
     final index = _daftarRencana.indexWhere((r) => r.id == rencana.id);
     if (index == -1) return;
+
     _daftarRencana[index] = rencana;
     notifyListeners();
     _storage.simpanRencana(_daftarRencana, userId: _userId);
@@ -87,29 +97,119 @@ class RencanaProvider extends ChangeNotifier {
     if (rencana.daftarDestinasiId.contains(destinasiId)) return;
 
     final daftarBaru = [...rencana.daftarDestinasiId, destinasiId];
-    perbaruiRencana(rencana.copyWith(daftarDestinasiId: daftarBaru));
+    perbaruiRencana(
+      rencana.copyWith(daftarDestinasiId: daftarBaru),
+    );
   }
 
-  void hapusDestinasiDariRencana(String rencanaId, String destinasiId) {
+  void hapusDestinasiDariRencana(
+      String rencanaId,
+      String destinasiId,
+      ) {
     final rencana = getById(rencanaId);
     if (rencana == null) return;
 
-    final daftarBaru =
-        rencana.daftarDestinasiId.where((id) => id != destinasiId).toList();
-    perbaruiRencana(rencana.copyWith(daftarDestinasiId: daftarBaru));
+    final daftarBaru = rencana.daftarDestinasiId
+        .where((id) => id != destinasiId)
+        .toList();
+
+    perbaruiRencana(
+      rencana.copyWith(daftarDestinasiId: daftarBaru),
+    );
   }
 
-  /// Memindahkan destinasi pada urutan kunjungan. [indeksBaru] memakai konvensi
-  /// ReorderableListView (indeks sebelum item lama dicabut).
-  void urutUlangDestinasi(String rencanaId, int indeksLama, int indeksBaru) {
+  /// Memindahkan destinasi pada urutan kunjungan.
+  /// [indeksBaru] memakai konvensi ReorderableListView.
+  void urutUlangDestinasi(
+      String rencanaId,
+      int indeksLama,
+      int indeksBaru,
+      ) {
     final rencana = getById(rencanaId);
     if (rencana == null) return;
+
     final daftar = [...rencana.daftarDestinasiId];
+
     if (indeksLama < 0 || indeksLama >= daftar.length) return;
+
     if (indeksBaru > indeksLama) indeksBaru -= 1;
+
     indeksBaru = indeksBaru.clamp(0, daftar.length - 1);
+
     if (indeksBaru == indeksLama) return;
+
     daftar.insert(indeksBaru, daftar.removeAt(indeksLama));
-    perbaruiRencana(rencana.copyWith(daftarDestinasiId: daftar));
+
+    perbaruiRencana(
+      rencana.copyWith(daftarDestinasiId: daftar),
+    );
+  }
+
+  // ==========================================
+  // FITUR ANGGARAN PERJALANAN
+  // ==========================================
+
+  // Mengatur anggaran perjalanan
+  void aturAnggaran(String rencanaId, double nominal) {
+    final rencana = getById(rencanaId);
+    if (rencana == null) return;
+
+    perbaruiRencana(
+      rencana.copyWith(anggaran: nominal),
+    );
+  }
+
+  // Menambahkan pengeluaran
+  void tambahPengeluaran(
+      String rencanaId,
+      Pengeluaran pengeluaran,
+      ) {
+    final rencana = getById(rencanaId);
+    if (rencana == null) return;
+
+    final daftarBaru = [
+      ...rencana.daftarPengeluaran,
+      pengeluaran,
+    ];
+
+    perbaruiRencana(
+      rencana.copyWith(daftarPengeluaran: daftarBaru),
+    );
+  }
+
+  // Mengedit pengeluaran
+  void editPengeluaran(
+      String rencanaId,
+      Pengeluaran pengeluaranBaru,
+      ) {
+    final rencana = getById(rencanaId);
+    if (rencana == null) return;
+
+    final daftarBaru = rencana.daftarPengeluaran.map((item) {
+      return item.id == pengeluaranBaru.id
+          ? pengeluaranBaru
+          : item;
+    }).toList();
+
+    perbaruiRencana(
+      rencana.copyWith(daftarPengeluaran: daftarBaru),
+    );
+  }
+
+  // Menghapus pengeluaran
+  void hapusPengeluaran(
+      String rencanaId,
+      String pengeluaranId,
+      ) {
+    final rencana = getById(rencanaId);
+    if (rencana == null) return;
+
+    final daftarBaru = rencana.daftarPengeluaran
+        .where((item) => item.id != pengeluaranId)
+        .toList();
+
+    perbaruiRencana(
+      rencana.copyWith(daftarPengeluaran: daftarBaru),
+    );
   }
 }
