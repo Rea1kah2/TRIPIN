@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/dummy_tips_perjalanan.dart';
 import '../../widgets/perjalanan/checklist_persiapan_cepat_sheet.dart';
 import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
+import '../../widgets/perjalanan/panel_aktivitas_gaya_widget.dart';
 
 class RingkasanSiapJalanScreen extends StatefulWidget {
   final String namaRencana;
@@ -26,11 +27,29 @@ class RingkasanSiapJalanScreen extends StatefulWidget {
 
 class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
   late String _kategoriTerpilih;
+  late List<String> _destinasiLokal;
+  final TextEditingController _destinasiController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _kategoriTerpilih = widget.kategoriUtama;
+    _destinasiLokal = List<String>.from(widget.daftarDestinasi);
+  }
+
+  @override
+  void dispose() {
+    _destinasiController.dispose();
+    super.dispose();
+  }
+
+  void _tambahDestinasiCepat() {
+    final teks = _destinasiController.text.trim();
+    if (teks.isEmpty) return;
+    setState(() {
+      _destinasiLokal.add(teks);
+      _destinasiController.clear();
+    });
   }
 
   @override
@@ -67,7 +86,7 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${widget.daftarDestinasi.length} destinasi masuk daftar rencana',
+                  '${_destinasiLokal.length} destinasi masuk daftar rencana',
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF475569),
@@ -112,7 +131,8 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               );
             },
           ),
-          const SizedBox(height: 10),
+          const PanelAktivitasGayaWidget(),
+          const SizedBox(height: 12),
           const Text(
             'Daftar Destinasi Terangkum',
             style: TextStyle(
@@ -122,7 +142,50 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          ...widget.daftarDestinasi.asMap().entries.map((entry) {
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _destinasiController,
+                  decoration: InputDecoration(
+                    hintText: 'Tambah spot/destinasi cepat di UI...',
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                    ),
+                  ),
+                  onSubmitted: (_) => _tambahDestinasiCepat(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _tambahDestinasiCepat,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0EA5E9),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 13,
+                  ),
+                ),
+                child: const Text(
+                  'Tambah',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ..._destinasiLokal.asMap().entries.map((entry) {
             final idx = entry.key + 1;
             final nama = entry.value;
             return Card(
@@ -142,7 +205,14 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                   nama,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  onPressed: () {
+                    setState(() {
+                      _destinasiLokal.removeAt(entry.key);
+                    });
+                  },
+                ),
               ),
             );
           }),
