@@ -13,10 +13,16 @@ class _GaleriHighlightSuasanaWidgetState
     extends State<GaleriHighlightSuasanaWidget> {
   final Set<String> _disukaiIds = <String>{};
 
-  static const List<List<Color>> _paletGradien = [
-    [Color(0xFFF97316), Color(0xFFEC4899)],
-    [Color(0xFF8B5CF6), Color(0xFF06B6D4)],
-    [Color(0xFF14B8A6), Color(0xFF22C55E)],
+  static const List<List<Color>> _paletGelapSenada = [
+    [Color(0xFF13332E), Color(0xFF0A1F1C)],
+    [Color(0xFF102A2E), Color(0xFF0A1A20)],
+    [Color(0xFF162E26), Color(0xFF0C1D17)],
+  ];
+
+  static const List<Color> _aksenKartu = [
+    Color(0xFF6EE7B7),
+    Color(0xFF5EEAD4),
+    Color(0xFFFBBF24),
   ];
 
   @override
@@ -24,13 +30,13 @@ class _GaleriHighlightSuasanaWidgetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         const Text(
           'Highlight Suasana & Estimasi Kasar',
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF0F172A),
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFF1F5F9),
           ),
         ),
         const SizedBox(height: 4),
@@ -38,24 +44,25 @@ class _GaleriHighlightSuasanaWidgetState
           'Tandai kartu suasana favoritmu untuk tampilan rencana hari ini.',
           style: TextStyle(
             fontSize: 12.5,
-            color: Color(0xFF64748B),
+            color: Color(0xFF94A3B8),
           ),
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 185,
+          height: 188,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: daftarHighlightDestinasi.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final item = daftarHighlightDestinasi[index];
-              final warna = _paletGradien[index % _paletGradien.length];
+              final warna = _paletGelapSenada[index % _paletGelapSenada.length];
+              final aksen = _aksenKartu[index % _aksenKartu.length];
               final isLiked = _disukaiIds.contains(item.id);
 
               return Container(
-                width: 250,
-                padding: const EdgeInsets.all(14),
+                width: 255,
+                padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: warna,
@@ -63,13 +70,7 @@ class _GaleriHighlightSuasanaWidgetState
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: warna.first.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
+                  border: Border.all(color: aksen.withValues(alpha: 0.28)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,17 +79,19 @@ class _GaleriHighlightSuasanaWidgetState
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
+                            horizontal: 10,
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
+                            color: aksen.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(20),
+                            border:
+                            Border.all(color: aksen.withValues(alpha: 0.3)),
                           ),
                           child: Text(
                             item.labelMood,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: aksen,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -110,9 +113,9 @@ class _GaleriHighlightSuasanaWidgetState
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
                             color: isLiked
-                                ? Colors.amberAccent
-                                : Colors.white,
-                            size: 22,
+                                ? const Color(0xFFFBBF24)
+                                : const Color(0xFFCBD5E1),
+                            size: 21,
                           ),
                         ),
                       ],
@@ -123,15 +126,15 @@ class _GaleriHighlightSuasanaWidgetState
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: Color(0xFFF8FAFC),
                         fontSize: 15,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       item.lokasiSingkat,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
                         fontSize: 12,
                       ),
                     ),
@@ -140,17 +143,17 @@ class _GaleriHighlightSuasanaWidgetState
                       item.ringkasanSingkat,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.95),
+                      style: const TextStyle(
+                        color: Color(0xFFCBD5E1),
                         fontSize: 12,
-                        height: 1.3,
+                        height: 1.35,
                       ),
                     ),
                     const Spacer(),
                     Text(
                       item.estimasiBiayaHarian,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: aksen,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

@@ -29,12 +29,16 @@ class _ChecklistPersiapanCepatSheetState
   Widget build(BuildContext context) {
     final jumlahSiap = _tercentang.where((e) => e).length;
     final total = widget.daftarItem.length;
+    const sheetBg = Color(0xFF0B1D1A);
+    const tileBg = Color(0xFF122B27);
+    const accentMint = Color(0xFF6EE7B7);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border.all(color: accentMint.withValues(alpha: 0.22)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -45,7 +49,7 @@ class _ChecklistPersiapanCepatSheetState
               width: 42,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -54,9 +58,9 @@ class _ChecklistPersiapanCepatSheetState
           Text(
             'Persiapan: ${widget.judulRencana}',
             style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFFF8FAFC),
             ),
           ),
           const SizedBox(height: 4),
@@ -64,31 +68,52 @@ class _ChecklistPersiapanCepatSheetState
             'Siap $jumlahSiap dari $total perlengkapan',
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF0284C7),
+              color: accentMint,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           ...List.generate(widget.daftarItem.length, (index) {
             final item = widget.daftarItem[index];
-            return CheckboxListTile(
-              value: _tercentang[index],
-              activeColor: const Color(0xFF0EA5E9),
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                item,
-                style: TextStyle(
-                  fontSize: 14,
-                  decoration: _tercentang[index]
-                      ? TextDecoration.lineThrough
-                      : TextDecoration.none,
+            final checked = _tercentang[index];
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: checked
+                    ? accentMint.withValues(alpha: 0.12)
+                    : tileBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: checked
+                      ? accentMint.withValues(alpha: 0.4)
+                      : Colors.white.withValues(alpha: 0.08),
                 ),
               ),
-              onChanged: (val) {
-                setState(() {
-                  _tercentang[index] = val ?? false;
-                });
-              },
+              child: CheckboxListTile(
+                value: checked,
+                activeColor: accentMint,
+                checkColor: const Color(0xFF06201C),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                title: Text(
+                  item,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: checked
+                        ? const Color(0xFFA7F3D0).withValues(alpha: 0.7)
+                        : const Color(0xFFF1F5F9),
+                    fontWeight: FontWeight.w500,
+                    decoration:
+                    checked ? TextDecoration.lineThrough : TextDecoration.none,
+                    decorationColor: accentMint,
+                  ),
+                ),
+                onChanged: (val) {
+                  setState(() {
+                    _tercentang[index] = val ?? false;
+                  });
+                },
+              ),
             );
           }),
         ],

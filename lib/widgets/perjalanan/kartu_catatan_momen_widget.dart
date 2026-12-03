@@ -32,20 +32,19 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
 
   @override
   Widget build(BuildContext context) {
+    const accentAmber = Color(0xFFFBBF24);
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        gradient: const LinearGradient(
+          colors: [Color(0xFF13332E), Color(0xFF0B1E1B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,13 +54,13 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
+                  color: accentAmber.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
-                  Icons.sticky_note_2_rounded,
-                  color: Color(0xFFD97706),
-                  size: 20,
+                  Icons.sticky_note_2_outlined,
+                  color: accentAmber,
+                  size: 19,
                 ),
               ),
               const SizedBox(width: 10),
@@ -70,8 +69,8 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
                   'Catatan Pengingat Perjalanan',
                   style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFF1F5F9),
                   ),
                 ),
               ),
@@ -83,28 +82,37 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
               Expanded(
                 child: TextField(
                   controller: _catatanController,
+                  style: const TextStyle(color: Color(0xFFF8FAFC), fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'Tulis pengingat singkat...',
+                    hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: Colors.white.withValues(alpha: 0.06),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
-                      vertical: 10,
+                      vertical: 11,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      borderSide:
+                      BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                      BorderSide(color: Colors.white.withValues(alpha: 0.14)),
                     ),
                   ),
                   onSubmitted: (_) => _tambahCatatan(),
                 ),
               ),
               const SizedBox(width: 8),
-              ElevatedButton(
+              OutlinedButton(
                 onPressed: _tambahCatatan,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF59E0B),
-                  foregroundColor: Colors.white,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: accentAmber.withValues(alpha: 0.16),
+                  foregroundColor: accentAmber,
+                  side: BorderSide(color: accentAmber.withValues(alpha: 0.45)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -115,7 +123,7 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
                 ),
                 child: const Text(
                   'Simpan',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -126,18 +134,18 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
             final teks = entry.value;
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
+                color: Colors.white.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFDE68A)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
               ),
               child: Row(
                 children: [
                   const Icon(
                     Icons.check_circle_outline_rounded,
                     size: 18,
-                    color: Color(0xFFD97706),
+                    color: Color(0xFF6EE7B7),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -145,7 +153,7 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
                       teks,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF1E293B),
+                        color: Color(0xFFE2E8F0),
                       ),
                     ),
                   ),

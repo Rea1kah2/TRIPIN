@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/dummy_tips_perjalanan.dart';
 import '../../models/destinasi.dart';
 import '../../providers/destinasi_provider.dart';
 import '../../providers/rencana_provider.dart';
@@ -14,6 +14,8 @@ import '../../widgets/rating_stars.dart';
 import '../../widgets/destinasi_galeri.dart';
 import '../../widgets/glass_scaffold.dart';
 import '../../widgets/glass_sheet.dart';
+import '../../widgets/perjalanan/checklist_persiapan_cepat_sheet.dart';
+import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
 import '../../theme/radii.dart';
 import '../../theme/typography.dart';
 import '../../widgets/glass_button.dart';
@@ -23,6 +25,7 @@ import '../../widgets/pressable_scale.dart';
 import '../../widgets/review/review_section.dart';
 import '../../providers/lokasi_provider.dart';
 import '../../utils/geo.dart';
+import '../rencana/ringkasan_siap_jalan_screen.dart';
 
 /// Menampilkan lokasi dan jarak destinasi dari pengguna.
 String jarakTeks(BuildContext context, Destinasi d) {
@@ -179,6 +182,7 @@ class DetailDestinasiScreen extends StatelessWidget {
     final labelKategori =
     _labelKategori(context, destinasi.kategoriId);
 
+    final tips = cariTipsBerdasarkanKategori(labelKategori);
     final primary = context.colors.primary;
     final tripin = context.tripin;
 
@@ -350,6 +354,23 @@ class DetailDestinasiScreen extends StatelessWidget {
                     ),
                   ),
 
+                  const SizedBox(height: 20),
+
+                  KartuInfoMusimWidget(
+                    tips: tips,
+                    onBukaPersiapan: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => ChecklistPersiapanCepatSheet(
+                          judulRencana: destinasi.name,
+                          daftarItem: tips.perlengkapanWajib,
+                        ),
+                      );
+                    },
+                  ),
+
                   const SizedBox(height: 24),
 
                   // Bagian ulasan destinasi.
@@ -378,7 +399,26 @@ class DetailDestinasiScreen extends StatelessWidget {
                       context,
                       AppRoutes.chat,
                       arguments:
-                          'Ceritakan tentang ${destinasi.name} dan apa yang bisa dilakukan di sana.',
+                      'Ceritakan tentang ${destinasi.name} dan apa yang bisa dilakukan di sana.',
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // Jelajahi Template Inspirasi & Panduan Rute.
+                  GlassButton(
+                    label: 'Jelajahi Template Inspirasi & Panduan Rute',
+                    icon: Icons.explore_rounded,
+                    melebar: true,
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RingkasanSiapJalanScreen(
+                          namaRencana: 'Rencana ${destinasi.name}',
+                          kategoriUtama: tips.kategori,
+                          daftarDestinasi: [destinasi.name],
+                        ),
+                      ),
                     ),
                   ),
 
@@ -457,15 +497,15 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
     final sudahDikunjungi =
         userId != null && provider.sudahDikunjungi(widget.destinasiId);
     final tanggal =
-        sudahDikunjungi ? provider.tanggalKunjungan(widget.destinasiId) : null;
+    sudahDikunjungi ? provider.tanggalKunjungan(widget.destinasiId) : null;
 
     final label = _menyimpan
         ? 'Menyimpan…'
         : sudahDikunjungi
-            ? (tanggal != null
-                ? 'Dikunjungi · ${_formatRingkas(tanggal)}'
-                : 'Sudah dikunjungi')
-            : 'Tandai dikunjungi';
+        ? (tanggal != null
+        ? 'Dikunjungi · ${_formatRingkas(tanggal)}'
+        : 'Sudah dikunjungi')
+        : 'Tandai dikunjungi';
 
     return Semantics(
       button: true,
@@ -494,7 +534,7 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
                     : Icons.check_circle_outline_rounded,
                 size: 16,
                 color:
-                    sudahDikunjungi ? scheme.primary : tripin.textSecondary,
+                sudahDikunjungi ? scheme.primary : tripin.textSecondary,
               ),
               const SizedBox(width: 6),
               Flexible(
