@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../models/destinasi.dart';
 import '../../providers/destinasi_provider.dart';
 import '../../providers/rencana_provider.dart';
@@ -14,6 +16,7 @@ import '../../widgets/glass_scaffold.dart';
 import '../../widgets/glass_sheet.dart';
 import '../../widgets/glass_app_bar.dart';
 import 'peta_rencana_screen.dart';
+import 'anggaran_rencana_screen.dart';
 
 class DetailRencanaScreen extends StatefulWidget {
   final String rencanaId;
@@ -47,7 +50,9 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
       firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
+
     if (hasil == null) return;
+
     setState(() {
       if (mulai) {
         tanggalMulai = hasil;
@@ -62,13 +67,19 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
       showAppSnackbar(context, 'Judul wajib diisi', isError: true);
       return;
     }
+
     if (tanggalSelesai.isBefore(tanggalMulai)) {
-      showAppSnackbar(context, 'Tanggal selesai tidak boleh sebelum tanggal mulai', isError: true);
+      showAppSnackbar(
+        context,
+        'Tanggal selesai tidak boleh sebelum tanggal mulai',
+        isError: true,
+      );
       return;
     }
 
     final provider = context.read<RencanaProvider>();
     final rencana = provider.getById(widget.rencanaId)!;
+
     provider.perbaruiRencana(
       rencana.copyWith(
         judul: judulController.text.trim(),
@@ -82,9 +93,13 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
     setState(() => editMode = false);
   }
 
-  void _bukaTambahDestinasi(BuildContext context, List<String> idSudahAda) {
+  void _bukaTambahDestinasi(
+      BuildContext context,
+      List<String> idSudahAda,
+      ) {
     final destinasiProvider = context.read<DestinasiProvider>();
     final rencanaProvider = context.read<RencanaProvider>();
+
     final belumAda = destinasiProvider.daftarDestinasi
         .where((d) => !idSudahAda.contains(d.id))
         .toList();
@@ -99,12 +114,23 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Tambah Destinasi', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Tambah Destinasi',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 if (belumAda.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text('Semua destinasi sudah ada di rencana ini.', style: TextStyle(color: context.tripin.textSecondary)),
+                    child: Text(
+                      'Semua destinasi sudah ada di rencana ini.',
+                      style: TextStyle(
+                        color: context.tripin.textSecondary,
+                      ),
+                    ),
                   )
                 else
                   Flexible(
@@ -113,15 +139,26 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                       itemCount: belumAda.length,
                       itemBuilder: (context, index) {
                         final destinasi = belumAda[index];
+
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(destinasi.name),
                           subtitle: Text(destinasi.location),
-                          trailing: const Icon(Icons.add_circle_outline),
+                          trailing: const Icon(
+                            Icons.add_circle_outline,
+                          ),
                           onTap: () {
-                            rencanaProvider.tambahDestinasiKeRencana(widget.rencanaId, destinasi.id);
+                            rencanaProvider.tambahDestinasiKeRencana(
+                              widget.rencanaId,
+                              destinasi.id,
+                            );
+
                             Navigator.pop(sheetContext);
-                            showAppSnackbar(context, '${destinasi.name} ditambahkan');
+
+                            showAppSnackbar(
+                              context,
+                              '${destinasi.name} ditambahkan',
+                            );
                           },
                         );
                       },
@@ -139,10 +176,14 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
   Widget build(BuildContext context) {
     final rencanaProvider = context.watch<RencanaProvider>();
     final destinasiProvider = context.watch<DestinasiProvider>();
+
     final rencana = rencanaProvider.getById(widget.rencanaId);
 
     if (rencana == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.pop(context));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pop(context);
+      });
+
       return const SizedBox.shrink();
     }
 
@@ -171,10 +212,17 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              final konfirmasi = await showConfirmDeleteDialog(context, judul: rencana.judul);
+              final konfirmasi = await showConfirmDeleteDialog(
+                context,
+                judul: rencana.judul,
+              );
+
               if (!context.mounted || !konfirmasi) return;
+
               rencanaProvider.hapusRencana(rencana.id);
+
               showAppSnackbar(context, 'Rencana dihapus');
+
               Navigator.pop(context);
             },
           ),
@@ -186,7 +234,9 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
           if (editMode) ...[
             TextFormField(
               controller: judulController,
-              decoration: const InputDecoration(labelText: 'Judul Rencana'),
+              decoration: const InputDecoration(
+                labelText: 'Judul Rencana',
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -194,16 +244,26 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _pilihTanggal(mulai: true),
-                    icon: const Icon(Icons.calendar_today, size: 16),
-                    label: Text('Mulai: ${formatTanggal(tanggalMulai)}'),
+                    icon: const Icon(
+                      Icons.calendar_today,
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Mulai: ${formatTanggal(tanggalMulai)}',
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _pilihTanggal(mulai: false),
-                    icon: const Icon(Icons.calendar_today, size: 16),
-                    label: Text('Selesai: ${formatTanggal(tanggalSelesai)}'),
+                    icon: const Icon(
+                      Icons.calendar_today,
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Selesai: ${formatTanggal(tanggalSelesai)}',
+                    ),
                   ),
                 ),
               ],
@@ -212,14 +272,18 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
             TextFormField(
               controller: catatanController,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Catatan (opsional)'),
+              decoration: const InputDecoration(
+                labelText: 'Catatan (opsional)',
+              ),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => setState(() => editMode = false),
+                    onPressed: () {
+                      setState(() => editMode = false);
+                    },
                     child: const Text('Batal'),
                   ),
                 ),
@@ -235,27 +299,81 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
           ] else ...[
             Row(
               children: [
-                Icon(Icons.calendar_today, size: 16, color: context.tripin.textSecondary),
+                Icon(
+                  Icons.calendar_today,
+                  size: 16,
+                  color: context.tripin.textSecondary,
+                ),
                 const SizedBox(width: 6),
                 Text(
-                  '${formatTanggal(rencana.tanggalMulai)} - ${formatTanggal(rencana.tanggalSelesai)}',
-                  style: TextStyle(color: context.tripin.textSecondary),
+                  '${formatTanggal(rencana.tanggalMulai)} - '
+                      '${formatTanggal(rencana.tanggalSelesai)}',
+                  style: TextStyle(
+                    color: context.tripin.textSecondary,
+                  ),
                 ),
               ],
             ),
             if (rencana.catatan.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text(rencana.catatan, style: const TextStyle(height: 1.5)),
+              Text(
+                rencana.catatan,
+                style: const TextStyle(height: 1.5),
+              ),
             ],
           ],
+
+          // =====================================
+          // MENU BARU: ANGGARAN PERJALANAN
+          // =====================================
+          if (!editMode) ...[
+            const SizedBox(height: 20),
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(
+                    Icons.account_balance_wallet_outlined,
+                  ),
+                ),
+                title: const Text(
+                  'Anggaran Perjalanan',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Atur anggaran dan catat pengeluaran perjalanan',
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right_rounded,
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AnggaranRencanaScreen(
+                        rencanaId: rencana.id,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+
           const SizedBox(height: 24),
+
+          // DAFTAR DESTINASI
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 'Destinasi (${daftarDestinasi.length})',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -265,34 +383,57 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => PetaRencanaScreen(judul: rencana.judul, daftar: daftarDestinasi),
+                          builder: (_) => PetaRencanaScreen(
+                            judul: rencana.judul,
+                            daftar: daftarDestinasi,
+                          ),
                         ),
                       ),
-                      icon: const Icon(Icons.map_outlined, size: 18),
+                      icon: const Icon(
+                        Icons.map_outlined,
+                        size: 18,
+                      ),
                       label: const Text('Lihat di peta'),
                     ),
                   TextButton.icon(
-                    onPressed: () => _bukaTambahDestinasi(context, rencana.daftarDestinasiId),
-                    icon: const Icon(Icons.add, size: 18),
+                    onPressed: () => _bukaTambahDestinasi(
+                      context,
+                      rencana.daftarDestinasiId,
+                    ),
+                    icon: const Icon(
+                      Icons.add,
+                      size: 18,
+                    ),
                     label: const Text('Tambah'),
                   ),
                 ],
               ),
             ],
           ),
+
           if (daftarDestinasi.length > 1)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 'Tahan dan seret ikon ≡ untuk mengubah urutan kunjungan.',
-                style: TextStyle(fontSize: 12.5, color: context.tripin.textSecondary),
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: context.tripin.textSecondary,
+                ),
               ),
             ),
+
           const SizedBox(height: 8),
+
           if (daftarDestinasi.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text('Belum ada destinasi di rencana ini.', style: TextStyle(color: context.tripin.textSecondary)),
+              child: Text(
+                'Belum ada destinasi di rencana ini.',
+                style: TextStyle(
+                  color: context.tripin.textSecondary,
+                ),
+              ),
             )
           else
             ReorderableListView.builder(
@@ -300,11 +441,26 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
               physics: const NeverScrollableScrollPhysics(),
               buildDefaultDragHandles: false,
               itemCount: daftarDestinasi.length,
-              onReorder: (lama, baru) => rencanaProvider.urutUlangDestinasi(rencana.id, lama, baru),
-              proxyDecorator: (child, _, __) => Material(color: Colors.transparent, child: child),
+              onReorder: (lama, baru) {
+                rencanaProvider.urutUlangDestinasi(
+                  rencana.id,
+                  lama,
+                  baru,
+                );
+              },
+              proxyDecorator: (child, _, __) {
+                return Material(
+                  color: Colors.transparent,
+                  child: child,
+                );
+              },
               itemBuilder: (context, index) {
                 final destinasi = daftarDestinasi[index];
-                final sebelumnya = index == 0 ? null : daftarDestinasi[index - 1];
+
+                final sebelumnya = index == 0
+                    ? null
+                    : daftarDestinasi[index - 1];
+
                 return Padding(
                   key: ValueKey(destinasi.id),
                   padding: const EdgeInsets.only(bottom: 12),
@@ -313,10 +469,21 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                     children: [
                       if (sebelumnya != null)
                         Padding(
-                          padding: const EdgeInsets.only(left: 12, bottom: 6),
+                          padding: const EdgeInsets.only(
+                            left: 12,
+                            bottom: 6,
+                          ),
                           child: Text(
-                            '↓ ±${formatJarak(jarakKm(sebelumnya.lat, sebelumnya.lng, destinasi.lat, destinasi.lng))} dari tempat sebelumnya (garis lurus)',
-                            style: TextStyle(fontSize: 12, color: context.tripin.textSecondary),
+                            '↓ ±${formatJarak(jarakKm(
+                              sebelumnya.lat,
+                              sebelumnya.lng,
+                              destinasi.lat,
+                              destinasi.lng,
+                            ))} dari tempat sebelumnya (garis lurus)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.tripin.textSecondary,
+                            ),
                           ),
                         ),
                       Row(
@@ -328,8 +495,18 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                                 DestinasiCard(
                                   destinasi: destinasi,
                                   dense: true,
-                                  onTap: () => Navigator.pushNamed(context, AppRoutes.destinasiDetail, arguments: destinasi.id),
-                                  onFavoriteTap: () => destinasiProvider.toggleFavorit(destinasi.id),
+                                  onTap: () {
+                                    Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.destinasiDetail,
+                                      arguments: destinasi.id,
+                                    );
+                                  },
+                                  onFavoriteTap: () {
+                                    destinasiProvider.toggleFavorit(
+                                      destinasi.id,
+                                    );
+                                  },
                                 ),
                                 Positioned(
                                   left: -4,
@@ -337,10 +514,15 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                                   child: IgnorePointer(
                                     child: CircleAvatar(
                                       radius: 13,
-                                      backgroundColor: context.colors.primary,
+                                      backgroundColor:
+                                      context.colors.primary,
                                       child: Text(
                                         '${index + 1}',
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.colors.onPrimary),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: context.colors.onPrimary,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -355,20 +537,37 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                                 ReorderableDragStartListener(
                                   index: index,
                                   child: Semantics(
-                                    label: 'Seret untuk mengubah urutan ${destinasi.name}',
+                                    label:
+                                    'Seret untuk mengubah urutan ${destinasi.name}',
                                     child: Padding(
                                       padding: const EdgeInsets.all(8),
-                                      child: Icon(Icons.drag_handle, color: context.tripin.textSecondary),
+                                      child: Icon(
+                                        Icons.drag_handle,
+                                        color:
+                                        context.tripin.textSecondary,
+                                      ),
                                     ),
                                   ),
                                 ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
-                                icon: Icon(Icons.remove_circle_outline, color: context.tripin.favoriteActive),
-                                tooltip: 'Keluarkan ${destinasi.name}',
+                                icon: Icon(
+                                  Icons.remove_circle_outline,
+                                  color: context.tripin.favoriteActive,
+                                ),
+                                tooltip:
+                                'Keluarkan ${destinasi.name}',
                                 onPressed: () {
-                                  rencanaProvider.hapusDestinasiDariRencana(rencana.id, destinasi.id);
-                                  showAppSnackbar(context, '${destinasi.name} dikeluarkan dari rencana');
+                                  rencanaProvider
+                                      .hapusDestinasiDariRencana(
+                                    rencana.id,
+                                    destinasi.id,
+                                  );
+
+                                  showAppSnackbar(
+                                    context,
+                                    '${destinasi.name} dikeluarkan dari rencana',
+                                  );
                                 },
                               ),
                             ],
