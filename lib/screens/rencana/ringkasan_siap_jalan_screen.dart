@@ -3,6 +3,7 @@ import '../../data/dummy_tips_perjalanan.dart';
 import '../../widgets/perjalanan/checklist_persiapan_cepat_sheet.dart';
 import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
 import '../../widgets/perjalanan/panel_aktivitas_gaya_widget.dart';
+import '../../widgets/perjalanan/galeri_highlight_suasana_widget.dart';
 
 class RingkasanSiapJalanScreen extends StatefulWidget {
   final String namaRencana;
