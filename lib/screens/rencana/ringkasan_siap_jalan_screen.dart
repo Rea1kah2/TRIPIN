@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../data/dummy_tips_perjalanan.dart';
 import '../../widgets/perjalanan/checklist_persiapan_cepat_sheet.dart';
+import '../../widgets/perjalanan/galeri_highlight_suasana_widget.dart';
+import '../../widgets/perjalanan/kartu_catatan_momen_widget.dart';
 import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
 import '../../widgets/perjalanan/panel_aktivitas_gaya_widget.dart';
-import '../../widgets/perjalanan/galeri_highlight_suasana_widget.dart';
 
 class RingkasanSiapJalanScreen extends StatefulWidget {
   final String namaRencana;
@@ -133,6 +134,8 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
             },
           ),
           const PanelAktivitasGayaWidget(),
+          const GaleriHighlightSuasanaWidget(),
+          const KartuCatatanMomenWidget(),
           const SizedBox(height: 12),
           const Text(
             'Daftar Destinasi Terangkum',
