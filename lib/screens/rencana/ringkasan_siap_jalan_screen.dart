@@ -3,9 +3,13 @@ import '../../data/dummy_tips_perjalanan.dart';
 import '../../widgets/perjalanan/checklist_persiapan_cepat_sheet.dart';
 import '../../widgets/perjalanan/galeri_highlight_suasana_widget.dart';
 import '../../widgets/perjalanan/galeri_spot_foto_widget.dart';
+import '../../widgets/perjalanan/jadwal_sesi_harian_widget.dart';
 import '../../widgets/perjalanan/kartu_catatan_momen_widget.dart';
 import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
 import '../../widgets/perjalanan/kartu_kuliner_singgah_widget.dart';
+import '../../widgets/perjalanan/kartu_oleh_oleh_widget.dart';
+import '../../widgets/perjalanan/kartu_penginapan_singgah_widget.dart';
+import '../../widgets/perjalanan/kartu_tips_keamanan_widget.dart';
 import '../../widgets/perjalanan/kartu_transportasi_rute_widget.dart';
 import '../../widgets/perjalanan/panel_aktivitas_gaya_widget.dart';
 import '../destinasi/panduan_inspirasi_screen.dart';
@@ -194,11 +198,15 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               );
             },
           ),
+          const JadwalSesiHarianWidget(),
           const PanelAktivitasGayaWidget(),
           const KartuTransportasiRuteWidget(),
+          const KartuPenginapanSinggahWidget(),
           const GaleriHighlightSuasanaWidget(),
           const KartuKulinerSinggahWidget(),
+          const KartuOlehOlehWidget(),
           const GaleriSpotFotoWidget(),
+          const KartuTipsKeamananWidget(),
           const KartuCatatanMomenWidget(),
           const SizedBox(height: 14),
           const Text(
