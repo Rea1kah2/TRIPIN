@@ -5,8 +5,11 @@ import '../../widgets/perjalanan/galeri_highlight_suasana_widget.dart';
 import '../../widgets/perjalanan/galeri_spot_foto_widget.dart';
 import '../../widgets/perjalanan/jadwal_sesi_harian_widget.dart';
 import '../../widgets/perjalanan/kartu_catatan_momen_widget.dart';
+import '../../widgets/perjalanan/kartu_dokumen_esensial_widget.dart';
+import '../../widgets/perjalanan/kartu_evaluasi_pasca_trip_widget.dart';
 import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
 import '../../widgets/perjalanan/kartu_kuliner_singgah_widget.dart';
+import '../../widgets/perjalanan/kartu_mode_perjalanan_widget.dart';
 import '../../widgets/perjalanan/kartu_oleh_oleh_widget.dart';
 import '../../widgets/perjalanan/kartu_penginapan_singgah_widget.dart';
 import '../../widgets/perjalanan/kartu_tips_keamanan_widget.dart';
@@ -198,6 +201,8 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               );
             },
           ),
+          const KartuDokumenEsensialWidget(),
+          const KartuModePerjalananWidget(),
           const JadwalSesiHarianWidget(),
           const PanelAktivitasGayaWidget(),
           const KartuTransportasiRuteWidget(),
@@ -208,6 +213,7 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
           const GaleriSpotFotoWidget(),
           const KartuTipsKeamananWidget(),
           const KartuCatatanMomenWidget(),
+          const KartuEvaluasiPascaTripWidget(),
           const SizedBox(height: 14),
           const Text(
             'Daftar Destinasi Terangkum',
