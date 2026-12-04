@@ -8,6 +8,7 @@ import '../../widgets/perjalanan/kartu_catatan_momen_widget.dart';
 import '../../widgets/perjalanan/kartu_dokumen_esensial_widget.dart';
 import '../../widgets/perjalanan/kartu_evaluasi_pasca_trip_widget.dart';
 import '../../widgets/perjalanan/kartu_info_musim_widget.dart';
+import '../../widgets/perjalanan/kartu_jalur_sumut_widget.dart';
 import '../../widgets/perjalanan/kartu_kuliner_singgah_widget.dart';
 import '../../widgets/perjalanan/kartu_mode_perjalanan_widget.dart';
 import '../../widgets/perjalanan/kartu_oleh_oleh_widget.dart';
@@ -201,6 +202,7 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               );
             },
           ),
+          const KartuJalurSumutWidget(),
           const KartuDokumenEsensialWidget(),
           const KartuModePerjalananWidget(),
           const JadwalSesiHarianWidget(),
