@@ -15,6 +15,7 @@ import '../../widgets/perjalanan/kartu_oleh_oleh_widget.dart';
 import '../../widgets/perjalanan/kartu_penginapan_singgah_widget.dart';
 import '../../widgets/perjalanan/kartu_tips_keamanan_widget.dart';
 import '../../widgets/perjalanan/kartu_transportasi_rute_widget.dart';
+import '../../widgets/perjalanan/kartu_waktu_kunjungan_widget.dart';
 import '../../widgets/perjalanan/panel_aktivitas_gaya_widget.dart';
 import '../destinasi/panduan_inspirasi_screen.dart';
 
@@ -202,6 +203,7 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               );
             },
           ),
+          const KartuWaktuKunjunganWidget(),
           const KartuJalurSumutWidget(),
           const KartuDokumenEsensialWidget(),
           const KartuModePerjalananWidget(),
