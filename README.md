@@ -9,7 +9,7 @@ Proyek akhir Pemrograman Mobile, Program Studi Ilmu Komputer, Universitas Sumate
 | Berkas | Tautan |
 |---|---|
 | APK release (Google Drive) | https://drive.google.com/drive/folders/12KtQFxO8xiWXMsUcbDnAmcXm7vlFOxqL |
-| GitHub Release | **ISI jika ada, contoh `https://github.com/Rea1kah2/TRIPIN.git`** |
+| GitHub Release | ** `https://github.com/Rea1kah2/TRIPIN.git`** |
 
 Aplikasi memerlukan koneksi internet untuk fitur chatbot Tripy dan peta.
 
