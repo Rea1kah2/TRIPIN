@@ -333,7 +333,7 @@ Pembagian tugas setiap anggota dijelaskan lebih lengkap pada dokumen ringkas pro
 | M. Ariel Afriza | 241401073 | Peta dan perencanaan perjalanan | Chat Tripy (`screens/chat`, `chat_provider`, `chat_service`), backend Fastify dan integrasi Gemini (`backend/`), pencarian dan rekomendasi destinasi, deploy ke Render, pengujian backend |
 | Nazwa Tri Mifthah | 241401106 | Asisten AI dan backend | Peta dan marker cluster (`screens/peta`), lokasi GPS (`location_service`, `lokasi_provider`), rute ke Google Maps (`rute.dart`), favorit, riwayat destinasi, rencana perjalanan dan peta rencana (`screens/rencana`, `rencana_provider`), checklist, build release Android |
 
-Pekerjaan bersama: desain tampilan Liquid Glass (`lib/theme`, `lib/widgets`), data 32 destinasi dan foto, pengujian Flutter (`test/`), serta README dan dokumentasi.
+Pekerjaan bersama: desain tampilan Liquid Glass (`lib/theme`, `lib/widgets`), data destinasi dan foto, pengujian Flutter (`test/`), serta README dan dokumentasi.
 
 12. Penutup
 
