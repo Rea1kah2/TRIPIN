@@ -10,6 +10,8 @@ import '../models/user.dart';
 class LocalStorageService {
   static const _keyUsers = 'tripin_users';
   static const _keySessionUserId = 'tripin_session_user_id';
+  static const _keyAuthToken = 'tripin_auth_token';
+  static const _keyCachedUser = 'tripin_cached_user';
   static const _keyFavoritIds = 'tripin_favorit_ids';
   static const _keyRencana = 'tripin_rencana';
   static const _keyRencanaInitialized = 'tripin_rencana_initialized';
@@ -176,6 +178,41 @@ class LocalStorageService {
       await prefs.remove(_keySessionUserId);
     } else {
       await prefs.setString(_keySessionUserId, userId);
+    }
+  }
+
+  Future<String?> muatAuthToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    final t = prefs.getString(_keyAuthToken);
+    return (t == null || t.isEmpty) ? null : t;
+  }
+
+  Future<void> simpanAuthToken(String? token) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (token == null || token.isEmpty) {
+      await prefs.remove(_keyAuthToken);
+    } else {
+      await prefs.setString(_keyAuthToken, token);
+    }
+  }
+
+  Future<User?> muatCachedUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyCachedUser);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return User.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> simpanCachedUser(User? user) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (user == null) {
+      await prefs.remove(_keyCachedUser);
+    } else {
+      await prefs.setString(_keyCachedUser, jsonEncode(user.toJson()));
     }
   }
 

@@ -17,10 +17,12 @@
     "@google/genai": "^2.26.0",
     "dotenv": "^18.0.5",
     "fastify": "^5.12.5",
+    "pg": "^8.23.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
