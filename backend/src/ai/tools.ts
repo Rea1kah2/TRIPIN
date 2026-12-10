@@ -1,6 +1,7 @@
 import type { FunctionDeclaration } from '@google/genai';
 import { z } from 'zod';
 import { cari, daftarKategori, getById, untukModel, type Posisi } from '../data/katalog.js';
+import { cariInfoUmum, cekCuaca } from './externalTools.js';
 
 /** Event yang diteruskan ke app Flutter lewat SSE (selain teks). */
 export type EventKlien =
@@ -18,6 +19,8 @@ export interface DraftRencana {
 export interface KonteksTool {
   hariIni: string; // YYYY-MM-DD
   posisi?: Posisi; // posisi pengguna bila lokasi diizinkan
+  tavilyApiKey?: string;
+  fetchFn?: typeof fetch;
 }
 
 export interface HasilTool {
@@ -95,6 +98,36 @@ export const deklarasiTool: FunctionDeclaration[] = [
       required: ['judul', 'destinasiIds'],
     },
   },
+  {
+    name: 'cek_cuaca',
+    description:
+      'Mengecek kondisi cuaca saat ini dan prakiraan 3 hari ke depan dari sumber real-time (Open-Meteo) untuk kota/wilayah mana saja (mis. Medan, Berastagi, Danau Toba, Bali) atau lokasi GPS pengguna.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        lokasi: {
+          type: 'string',
+          description:
+            'Nama kota, kabupaten, atau daerah yang ingin dicek cuacanya (mis. "Medan", "Berastagi", "Parapat"). Boleh dikosongkan bila lokasi pengguna diketahui dan user menanyakan cuaca di lokasinya.',
+        },
+      },
+    },
+  },
+  {
+    name: 'cari_info_umum',
+    description:
+      'Mencari informasi umum, pengetahuan spesifik, fakta tempat di luar katalog TRIPIN, atau info aktual dari sumber eksternal (web search/Wikipedia). Gunakan hanya jika pertanyaan butuh fakta eksternal yang tidak ada di katalog.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Kata kunci pencarian yang singkat dan jelas, mis. "Bandara Kualanamu Medan" atau "Danau Toba sejarah".',
+        },
+      },
+      required: ['query'],
+    },
+  },
 ];
 
 const cariArgs = z.object({
@@ -115,6 +148,12 @@ const rencanaArgs = z.object({
   tanggalMulai: z.string().optional(),
   catatan: z.string().optional(),
 });
+const cuacaArgs = z.object({
+  lokasi: z.string().optional(),
+});
+const infoUmumArgs = z.object({
+  query: z.string().trim().min(1),
+});
 
 const MAKS_KARTU = 6;
 
@@ -133,10 +172,10 @@ function tanggalValid(s: string): boolean {
 }
 
 /**
- * Menjalankan satu tool. Tidak pernah melempar: argumen salah dikembalikan
- * sebagai { error } agar model bisa memperbaiki panggilannya.
+ * Menjalankan satu tool. Tidak pernah melempar: argumen salah atau kegagalan jaringan
+ * dikembalikan sebagai { error } agar model bisa memperbaiki panggilan atau menjawab secara luwes.
  */
-export function jalankanTool(nama: string, args: unknown, konteks: KonteksTool): HasilTool {
+export async function jalankanTool(nama: string, args: unknown, konteks: KonteksTool): Promise<HasilTool> {
   switch (nama) {
     case 'cari_destinasi': {
       const p = cariArgs.safeParse(args ?? {});
@@ -193,6 +232,26 @@ export function jalankanTool(nama: string, args: unknown, konteks: KonteksTool):
         },
         events: [{ type: 'rencana', draft }],
       };
+    }
+    case 'cek_cuaca': {
+      const p = cuacaArgs.safeParse(args ?? {});
+      if (!p.success) return galat('Argumen cek_cuaca tidak valid.');
+      const output = await cekCuaca({
+        lokasi: p.data.lokasi,
+        posisi: konteks.posisi,
+        fetchFn: konteks.fetchFn,
+      });
+      return { output, events: [] };
+    }
+    case 'cari_info_umum': {
+      const p = infoUmumArgs.safeParse(args);
+      if (!p.success) return galat('Argumen cari_info_umum tidak valid: isi parameter query.');
+      const output = await cariInfoUmum({
+        query: p.data.query,
+        tavilyApiKey: konteks.tavilyApiKey,
+        fetchFn: konteks.fetchFn,
+      });
+      return { output, events: [] };
     }
     default:
       return galat(`Tool "${nama}" tidak dikenal.`);

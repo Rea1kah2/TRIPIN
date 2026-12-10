@@ -117,6 +117,7 @@ export function registerChatRoute(
           emit,
           signal: ac.signal,
           modelChain,
+          tavilyApiKey: cfg.tavilyApiKey,
           log: (msg, err) => req.log.warn({ err }, msg),
         });
       } finally {

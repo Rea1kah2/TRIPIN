@@ -56,6 +56,14 @@ class ChatProvider extends ChangeNotifier {
 
   List<ChatMessage> get messages => List.unmodifiable(_messages);
 
+  /// Membangunkan server Render secara senyap ketika pengguna membuka tab Tripy.
+  /// Hanya berjalan untuk [ChatService] asli sehingga tidak memicu jaringan pada unit test.
+  void bangunkanServerJikaPerlu() {
+    if (_api is ChatService) {
+      unawaited(ChatService.bangunkanServer());
+    }
+  }
+
   /// Dipanggil saat user login/logout. Riwayat dipisah per user.
   void gantiUser(String? userId) {
     if (userId == _userId) return;

@@ -27,7 +27,7 @@ class _PanelAktivitasGayaWidgetState extends State<PanelAktivitasGayaWidget> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentTeal.withValues(alpha: 0.25)),
+        border: Border.all(color: accentTeal.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,12 +56,12 @@ class _PanelAktivitasGayaWidgetState extends State<PanelAktivitasGayaWidget> {
               return ChoiceChip(
                 label: Text(item.gayaJalan),
                 selected: terpilih,
-                selectedColor: accentTeal.withValues(alpha: 0.22),
-                backgroundColor: Colors.white.withValues(alpha: 0.06),
+                selectedColor: accentTeal.withOpacity(0.22),
+                backgroundColor: Colors.white.withOpacity(0.06),
                 side: BorderSide(
                   color: terpilih
                       ? accentTeal
-                      : Colors.white.withValues(alpha: 0.14),
+                      : Colors.white.withOpacity(0.14),
                 ),
                 labelStyle: TextStyle(
                   color: terpilih ? accentTeal : const Color(0xFFE2E8F0),
@@ -81,9 +81,9 @@ class _PanelAktivitasGayaWidgetState extends State<PanelAktivitasGayaWidget> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: Colors.white.withOpacity(0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

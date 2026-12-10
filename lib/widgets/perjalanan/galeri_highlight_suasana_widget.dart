@@ -70,7 +70,7 @@ class _GaleriHighlightSuasanaWidgetState
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: aksen.withValues(alpha: 0.28)),
+                  border: Border.all(color: aksen.withOpacity(0.28)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,10 +83,10 @@ class _GaleriHighlightSuasanaWidgetState
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: aksen.withValues(alpha: 0.14),
+                            color: aksen.withOpacity(0.14),
                             borderRadius: BorderRadius.circular(20),
                             border:
-                            Border.all(color: aksen.withValues(alpha: 0.3)),
+                            Border.all(color: aksen.withOpacity(0.3)),
                           ),
                           child: Text(
                             item.labelMood,

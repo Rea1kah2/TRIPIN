@@ -36,7 +36,7 @@ class _KartuKulinerSinggahWidgetState extends State<KartuKulinerSinggahWidget> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentAmber.withValues(alpha: 0.25)),
+        border: Border.all(color: accentAmber.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,8 +64,8 @@ class _KartuKulinerSinggahWidgetState extends State<KartuKulinerSinggahWidget> {
               return ChoiceChip(
                 label: Text(opsi),
                 selected: aktif,
-                selectedColor: accentAmber.withValues(alpha: 0.22),
-                backgroundColor: Colors.white.withValues(alpha: 0.06),
+                selectedColor: accentAmber.withOpacity(0.22),
+                backgroundColor: Colors.white.withOpacity(0.06),
                 side: BorderSide(
                   color: terpilihColor(aktif, accentAmber),
                 ),
@@ -88,9 +88,9 @@ class _KartuKulinerSinggahWidgetState extends State<KartuKulinerSinggahWidget> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: Colors.white.withOpacity(0.06),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+                border: Border.all(color: Colors.white.withOpacity(0.09)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,5 +144,5 @@ class _KartuKulinerSinggahWidgetState extends State<KartuKulinerSinggahWidget> {
   }
 
   Color terpilihColor(bool aktif, Color accent) =>
-      aktif ? accent : Colors.white.withValues(alpha: 0.14);
+      aktif ? accent : Colors.white.withOpacity(0.14);
 }

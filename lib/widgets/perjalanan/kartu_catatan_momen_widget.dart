@@ -44,7 +44,7 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: Colors.white.withOpacity(0.12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +54,7 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentAmber.withValues(alpha: 0.14),
+                  color: accentAmber.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -87,7 +87,7 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
                     hintText: 'Tulis pengingat singkat...',
                     hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.06),
+                    fillColor: Colors.white.withOpacity(0.06),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 11,
@@ -95,12 +95,12 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide:
-                      BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                      BorderSide(color: Colors.white.withOpacity(0.14)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide:
-                      BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                      BorderSide(color: Colors.white.withOpacity(0.14)),
                     ),
                   ),
                   onSubmitted: (_) => _tambahCatatan(),
@@ -110,9 +110,9 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
               OutlinedButton(
                 onPressed: _tambahCatatan,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: accentAmber.withValues(alpha: 0.16),
+                  backgroundColor: accentAmber.withOpacity(0.16),
                   foregroundColor: accentAmber,
-                  side: BorderSide(color: accentAmber.withValues(alpha: 0.45)),
+                  side: BorderSide(color: accentAmber.withOpacity(0.45)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -136,9 +136,9 @@ class _KartuCatatanMomenWidgetState extends State<KartuCatatanMomenWidget> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+                border: Border.all(color: Colors.white.withOpacity(0.09)),
               ),
               child: Row(
                 children: [

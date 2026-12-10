@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
@@ -11,6 +12,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/rencana/daftar_rencana_screen.dart';
 import 'screens/rencana/tambah_rencana_screen.dart';
+import 'services/chat_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/bottom_nav_shell.dart';
 import 'screens/destinasi/daftar_destinasi_screen.dart';
@@ -18,6 +20,8 @@ import 'providers/review_provider.dart';
 import 'providers/lokasi_provider.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(ChatService.bangunkanServer());
   runApp(const TripinApp());
 }
 

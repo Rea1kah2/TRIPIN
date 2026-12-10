@@ -23,7 +23,7 @@ export function buatGeminiClient(apiKey: string, modelDefault: string): LlmClien
               }
             : {}),
           abortSignal: req.signal,
-          httpOptions: { timeout: 45_000 }, // jangan menggantung selamanya bila Gemini tidak merespons
+          httpOptions: { timeout: 20_000 }, // cepat pindah ke model cadangan bila satu model menggantung
         },
       });
 
