@@ -47,16 +47,16 @@ class _PanduanInspirasiScreenState extends State<PanduanInspirasiScreen> {
               hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
               prefixIcon: const Icon(Icons.search_rounded, color: accentMint),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.06),
+              fillColor: Colors.white.withOpacity(0.06),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide:
-                BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                BorderSide(color: Colors.white.withOpacity(0.14)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide:
-                BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                BorderSide(color: Colors.white.withOpacity(0.14)),
               ),
             ),
           ),
@@ -77,7 +77,7 @@ class _PanduanInspirasiScreenState extends State<PanduanInspirasiScreen> {
               decoration: BoxDecoration(
                 color: cardGelap,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                border: Border.all(color: Colors.white.withOpacity(0.1)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,10 +100,10 @@ class _PanduanInspirasiScreenState extends State<PanduanInspirasiScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: accentMint.withValues(alpha: 0.14),
+                          color: accentMint.withOpacity(0.14),
                           borderRadius: BorderRadius.circular(20),
                           border:
-                          Border.all(color: accentMint.withValues(alpha: 0.3)),
+                          Border.all(color: accentMint.withOpacity(0.3)),
                         ),
                         child: Text(
                           item.durasi,
