@@ -49,12 +49,14 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     _input.addListener(() => setState(() {}));
 
-    final awal = widget.promptAwal;
-    if (awal != null && awal.trim().isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _kirim(awal);
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ChatProvider>().bangunkanServerJikaPerlu();
+      final awal = widget.promptAwal;
+      if (awal != null && awal.trim().isNotEmpty) {
+        _kirim(awal);
+      }
+    });
   }
 
   @override

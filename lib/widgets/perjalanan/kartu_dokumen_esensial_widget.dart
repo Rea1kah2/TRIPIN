@@ -46,7 +46,7 @@ class _KartuDokumenEsensialWidgetState
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +56,7 @@ class _KartuDokumenEsensialWidgetState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -98,12 +98,12 @@ class _KartuDokumenEsensialWidgetState
                   child: ChoiceChip(
                     label: Text(kat),
                     selected: aktif,
-                    selectedColor: accentMint.withValues(alpha: 0.22),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accentMint.withOpacity(0.22),
+                    backgroundColor: Colors.white.withOpacity(0.06),
                     side: BorderSide(
                       color: aktif
                           ? accentMint
-                          : Colors.white.withValues(alpha: 0.14),
+                          : Colors.white.withOpacity(0.14),
                     ),
                     labelStyle: TextStyle(
                       color: aktif ? accentMint : const Color(0xFFE2E8F0),
@@ -125,20 +125,20 @@ class _KartuDokumenEsensialWidgetState
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: siap
-                    ? accentMint.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.05),
+                    ? accentMint.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: siap
-                      ? accentMint.withValues(alpha: 0.35)
-                      : Colors.white.withValues(alpha: 0.09),
+                      ? accentMint.withOpacity(0.35)
+                      : Colors.white.withOpacity(0.09),
                 ),
               ),
               child: CheckboxListTile(
                 value: siap,
                 activeColor: accentMint,
                 checkColor: const Color(0xFF06201C),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                side: BorderSide(color: Colors.white.withOpacity(0.45)),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 title: Text(
                   item.namaItem,
@@ -146,7 +146,7 @@ class _KartuDokumenEsensialWidgetState
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                     color: siap
-                        ? const Color(0xFFA7F3D0).withValues(alpha: 0.72)
+                        ? const Color(0xFFA7F3D0).withOpacity(0.72)
                         : const Color(0xFFF8FAFC),
                     decoration:
                     siap ? TextDecoration.lineThrough : TextDecoration.none,

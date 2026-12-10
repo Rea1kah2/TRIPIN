@@ -27,10 +27,10 @@ class KartuInfoMusimWidget extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.28)),
+        border: Border.all(color: accentMint.withOpacity(0.28)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withOpacity(0.35),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -44,9 +44,9 @@ class KartuInfoMusimWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: accentMint.withValues(alpha: 0.3)),
+                  border: Border.all(color: accentMint.withOpacity(0.3)),
                 ),
                 child: Text(
                   tips.kategori,
@@ -61,7 +61,7 @@ class KartuInfoMusimWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: Colors.white.withOpacity(0.07),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -94,9 +94,9 @@ class KartuInfoMusimWidget extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onBukaPersiapan,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: accentMint.withValues(alpha: 0.14),
+                  backgroundColor: accentMint.withOpacity(0.14),
                   foregroundColor: const Color(0xFFECFDF5),
-                  side: BorderSide(color: accentMint.withValues(alpha: 0.45)),
+                  side: BorderSide(color: accentMint.withOpacity(0.45)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -121,7 +121,7 @@ class KartuInfoMusimWidget extends StatelessWidget {
       children: [
         Icon(
           icon,
-          color: const Color(0xFF6EE7B7).withValues(alpha: 0.88),
+          color: const Color(0xFF6EE7B7).withOpacity(0.88),
           size: 17,
         ),
         const SizedBox(width: 9),

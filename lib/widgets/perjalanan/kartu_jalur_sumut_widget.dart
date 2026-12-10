@@ -30,7 +30,7 @@ class _KartuJalurSumutWidgetState extends State<KartuJalurSumutWidget> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +40,7 @@ class _KartuJalurSumutWidgetState extends State<KartuJalurSumutWidget> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -96,12 +96,12 @@ class _KartuJalurSumutWidgetState extends State<KartuJalurSumutWidget> {
                   child: ChoiceChip(
                     label: Text(labelPendek),
                     selected: aktif,
-                    selectedColor: accentMint.withValues(alpha: 0.22),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accentMint.withOpacity(0.22),
+                    backgroundColor: Colors.white.withOpacity(0.06),
                     side: BorderSide(
                       color: aktif
                           ? accentMint
-                          : Colors.white.withValues(alpha: 0.14),
+                          : Colors.white.withOpacity(0.14),
                     ),
                     labelStyle: TextStyle(
                       color: aktif ? accentMint : const Color(0xFFE2E8F0),
@@ -121,9 +121,9 @@ class _KartuJalurSumutWidgetState extends State<KartuJalurSumutWidget> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: Colors.white.withOpacity(0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

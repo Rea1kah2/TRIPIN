@@ -32,7 +32,7 @@ class _KartuWaktuKunjunganWidgetState
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +42,7 @@ class _KartuWaktuKunjunganWidgetState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentAmber.withValues(alpha: 0.14),
+                  color: accentAmber.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -77,12 +77,12 @@ class _KartuWaktuKunjunganWidgetState
                   child: ChoiceChip(
                     label: Text(slot.labelPendek),
                     selected: aktif,
-                    selectedColor: accentAmber.withValues(alpha: 0.22),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accentAmber.withOpacity(0.22),
+                    backgroundColor: Colors.white.withOpacity(0.06),
                     side: BorderSide(
                       color: aktif
                           ? accentAmber
-                          : Colors.white.withValues(alpha: 0.14),
+                          : Colors.white.withOpacity(0.14),
                     ),
                     labelStyle: TextStyle(
                       color: aktif ? accentAmber : const Color(0xFFE2E8F0),
@@ -102,9 +102,9 @@ class _KartuWaktuKunjunganWidgetState
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: Colors.white.withOpacity(0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,13 +138,13 @@ class _KartuWaktuKunjunganWidgetState
                         ),
                         decoration: BoxDecoration(
                           color: isSelectedPlan
-                              ? accentMint.withValues(alpha: 0.2)
-                              : Colors.white.withValues(alpha: 0.06),
+                              ? accentMint.withOpacity(0.2)
+                              : Colors.white.withOpacity(0.06),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelectedPlan
                                 ? accentMint
-                                : Colors.white.withValues(alpha: 0.15),
+                                : Colors.white.withOpacity(0.15),
                           ),
                         ),
                         child: Text(

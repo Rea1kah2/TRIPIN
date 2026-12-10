@@ -25,7 +25,7 @@ class _GaleriSpotFotoWidgetState extends State<GaleriSpotFotoWidget> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +35,7 @@ class _GaleriSpotFotoWidgetState extends State<GaleriSpotFotoWidget> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -64,9 +64,9 @@ class _GaleriSpotFotoWidgetState extends State<GaleriSpotFotoWidget> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+                border: Border.all(color: Colors.white.withOpacity(0.09)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -10,7 +10,7 @@ export async function buatApp(cfg: Config, llmOverride?: LlmClient): Promise<Fas
   const app = Fastify({
     logger: process.env.NODE_ENV !== 'test',
     bodyLimit: 64 * 1024,
-    trustProxy: process.env.TRUST_PROXY === 'true',
+    trustProxy: process.env.TRUST_PROXY === 'true' || Boolean(process.env.RENDER),
   });
 
   await app.register(cors, { origin: true });
@@ -29,6 +29,8 @@ export async function buatApp(cfg: Config, llmOverride?: LlmClient): Promise<Fas
     asisten: llm ? 'siap' : 'belum-dikonfigurasi',
     model: cfg.geminiModel,
     cadangan: cfg.geminiFallbackModels,
+    cuaca: 'open-meteo',
+    infoUmum: cfg.tavilyApiKey ? 'tavily+wikipedia' : 'wikipedia',
   }));
 
   registerChatRoute(app, cfg, llm, [cfg.geminiModel, ...cfg.geminiFallbackModels]);

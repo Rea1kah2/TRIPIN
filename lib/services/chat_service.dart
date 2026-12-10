@@ -49,72 +49,150 @@ abstract class ChatApi {
 
 const pesanTidakTerhubung =
     'Tripy nggak bisa dihubungi. Cek koneksi internetmu terus coba lagi ya.';
+const statusBangunkanServer = 'Server lagi bangun, bentar ya…';
 
 class ChatService implements ChatApi {
   final String? _baseUrl;
   final String? _appKey;
+  final http.Client Function() _clientFactory;
   final Duration timeoutSambung;
   final Duration timeoutDiam;
+  final int maksUlangSambung;
+  final Duration jedaUlang;
 
-  /// [baseUrl]/[appKey] hanya perlu diisi di test; default dari [AppConfig].
+  static DateTime? _terakhirBangun;
+  static const _jedaThrottleBangun = Duration(minutes: 2);
+
+  /// [baseUrl]/[appKey]/[clientFactory] hanya perlu diisi di test; default dari [AppConfig].
   ChatService({
     String? baseUrl,
     String? appKey,
-    this.timeoutSambung = const Duration(seconds: 30),
+    http.Client Function()? clientFactory,
+    this.timeoutSambung = const Duration(seconds: 50),
     this.timeoutDiam = const Duration(seconds: 60),
+    this.maksUlangSambung = 1,
+    this.jedaUlang = const Duration(milliseconds: 800),
   })  : _baseUrl = baseUrl,
-        _appKey = appKey;
+        _appKey = appKey,
+        _clientFactory = clientFactory ?? http.Client.new;
+
+  /// Mengirim ping ringan ke `/health` untuk membangunkan backend Render free tier lebih awal.
+  /// Error diabaikan dan dibatasi paling sering 1 kali per 2 menit.
+  static Future<void> bangunkanServer({
+    String? baseUrl,
+    http.Client Function()? clientFactory,
+    bool paksa = false,
+  }) async {
+    final sekarang = DateTime.now();
+    if (!paksa &&
+        _terakhirBangun != null &&
+        sekarang.difference(_terakhirBangun!) < _jedaThrottleBangun) {
+      return;
+    }
+    _terakhirBangun = sekarang;
+
+    final client = (clientFactory ?? http.Client.new)();
+    final alamat = '${baseUrl ?? AppConfig.apiBaseUrl}/health';
+    try {
+      await client.get(Uri.parse(alamat)).timeout(const Duration(seconds: 45));
+    } catch (_) {
+      // Fire-and-forget: kegagalan wake-up tidak boleh mengganggu UX utama.
+    } finally {
+      client.close();
+    }
+  }
+
+  @visibleForTesting
+  static void resetBangunThrottle() {
+    _terakhirBangun = null;
+  }
+
+  static bool _statusSementaraServer(int status) =>
+      status == 502 || status == 503 || status == 504;
 
   @override
   Stream<ChatEvent> kirim({
     required List<ChatMessage> riwayat,
     required Map<String, dynamic> konteks,
   }) async* {
-    // Satu client per permintaan: membatalkan subscription menutup koneksi.
-    final client = http.Client();
     final alamat = '${_baseUrl ?? AppConfig.apiBaseUrl}/api/chat';
-    try {
-      final req = http.Request('POST', Uri.parse(alamat))
-        ..headers['content-type'] = 'application/json'
-        ..headers['accept'] = 'text/event-stream'
-        ..body = jsonEncode({
-          'pesan': [
-            for (final m in riwayat)
-              if (m.text.trim().isNotEmpty)
-                {'role': m.role.name, 'text': m.text},
-          ],
-          'konteks': konteks,
-        });
-      final kunci = _appKey ?? AppConfig.appKey;
-      if (kunci.isNotEmpty) req.headers['x-app-key'] = kunci;
+    final payload = jsonEncode({
+      'pesan': [
+        for (final m in riwayat)
+          if (m.text.trim().isNotEmpty) {'role': m.role.name, 'text': m.text},
+      ],
+      'konteks': konteks,
+    });
+    final kunci = _appKey ?? AppConfig.appKey;
 
-      final res = await client.send(req).timeout(timeoutSambung);
+    for (var percobaan = 0; percobaan <= maksUlangSambung; percobaan++) {
+      // Satu client per percobaan: membatalkan subscription menutup koneksi.
+      final client = _clientFactory();
+      var sudahTerhubung = false;
+      var ulangi = false;
 
-      if (res.statusCode != 200) {
-        final body = await res.stream.bytesToString();
-        yield ChatError(pesanDariBodyError(res.statusCode, body));
-        return;
+      try {
+        final req = http.Request('POST', Uri.parse(alamat))
+          ..headers['content-type'] = 'application/json'
+          ..headers['accept'] = 'text/event-stream'
+          ..body = payload;
+        if (kunci.isNotEmpty) req.headers['x-app-key'] = kunci;
+
+        final res = await client.send(req).timeout(timeoutSambung);
+
+        if (res.statusCode != 200) {
+          final body = await res.stream.bytesToString();
+          if (_statusSementaraServer(res.statusCode) && percobaan < maksUlangSambung) {
+            ulangi = true;
+          } else {
+            yield ChatError(pesanDariBodyError(res.statusCode, body));
+            return;
+          }
+        } else {
+          sudahTerhubung = true;
+          final baris = res.stream
+              .transform(utf8.decoder)
+              .transform(const LineSplitter())
+              .timeout(timeoutDiam);
+
+          await for (final line in baris) {
+            final event = parseSseLine(line);
+            if (event != null) yield event;
+          }
+          return;
+        }
+      } on TimeoutException {
+        if (!sudahTerhubung && percobaan < maksUlangSambung) {
+          ulangi = true;
+        } else {
+          yield const ChatError('Tripy kelamaan mikir. Coba lagi ya.');
+          return;
+        }
+      } on http.ClientException catch (e) {
+        debugPrint(
+            'ChatService: gagal menghubungi $alamat ($e). Backend jalan? adb reverse terpasang?');
+        if (!sudahTerhubung && percobaan < maksUlangSambung) {
+          ulangi = true;
+        } else {
+          yield const ChatError(pesanTidakTerhubung);
+          return;
+        }
+      } catch (e) {
+        debugPrint('ChatService: gagal menghubungi $alamat ($e)');
+        if (!sudahTerhubung && percobaan < maksUlangSambung) {
+          ulangi = true;
+        } else {
+          yield const ChatError(pesanTidakTerhubung);
+          return;
+        }
+      } finally {
+        client.close();
       }
 
-      final baris = res.stream
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .timeout(timeoutDiam);
-
-      await for (final line in baris) {
-        final event = parseSseLine(line);
-        if (event != null) yield event;
+      if (ulangi) {
+        yield const ChatStatus(statusBangunkanServer);
+        await Future<void>.delayed(jedaUlang);
       }
-    } on TimeoutException {
-      yield const ChatError('Tripy kelamaan mikir. Coba lagi ya.');
-    } on http.ClientException catch (e) {
-      debugPrint('ChatService: gagal menghubungi $alamat ($e). Backend jalan? adb reverse terpasang?');
-      yield const ChatError(pesanTidakTerhubung);
-    } catch (e) {
-      debugPrint('ChatService: gagal menghubungi $alamat ($e)');
-      yield const ChatError(pesanTidakTerhubung);
-    } finally {
-      client.close();
     }
   }
 }

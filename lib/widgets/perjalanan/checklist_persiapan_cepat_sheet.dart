@@ -38,7 +38,7 @@ class _ChecklistPersiapanCepatSheetState
       decoration: BoxDecoration(
         color: sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: accentMint.withValues(alpha: 0.22)),
+        border: Border.all(color: accentMint.withOpacity(0.22)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -49,7 +49,7 @@ class _ChecklistPersiapanCepatSheetState
               width: 42,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.25),
+                color: Colors.white.withOpacity(0.25),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -80,27 +80,27 @@ class _ChecklistPersiapanCepatSheetState
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: checked
-                    ? accentMint.withValues(alpha: 0.12)
+                    ? accentMint.withOpacity(0.12)
                     : tileBg,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: checked
-                      ? accentMint.withValues(alpha: 0.4)
-                      : Colors.white.withValues(alpha: 0.08),
+                      ? accentMint.withOpacity(0.4)
+                      : Colors.white.withOpacity(0.08),
                 ),
               ),
               child: CheckboxListTile(
                 value: checked,
                 activeColor: accentMint,
                 checkColor: const Color(0xFF06201C),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                side: BorderSide(color: Colors.white.withOpacity(0.45)),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 title: Text(
                   item,
                   style: TextStyle(
                     fontSize: 14,
                     color: checked
-                        ? const Color(0xFFA7F3D0).withValues(alpha: 0.7)
+                        ? const Color(0xFFA7F3D0).withOpacity(0.7)
                         : const Color(0xFFF1F5F9),
                     fontWeight: FontWeight.w500,
                     decoration:

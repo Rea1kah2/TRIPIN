@@ -30,13 +30,17 @@ export interface OpsiChat {
   modelChain?: string[];
   /** Bisa diganti di test supaya backoff tidak menunggu sungguhan. */
   tidur?: (ms: number) => Promise<void>;
+  /** Opsional: API key Tavily untuk pencarian web real-time pada tool cari_info_umum. */
+  tavilyApiKey?: string;
+  /** Opsional: injeksi fetch untuk pengujian deterministik tool eksternal. */
+  fetchFn?: typeof fetch;
 }
 
 const MAKS_PUTARAN = 5; // batas bolak-balik model <-> tool
 const MAKS_PERCOBAAN = 3; // 1 percobaan awal + 2 ulang untuk error sementara
-const JEDA_DASAR_MS = 1500;
+const JEDA_DASAR_MS = 800;
 const TUNGGU_MAKS_MS = 6000; // limit yang menyuruh tunggu lebih lama dari ini tidak ditunggu di tempat
-const ANGGARAN_TUNGGU_MS = 10_000; // total waktu tunggu (backoff) yang boleh dihabiskan satu chat, lintas model
+const ANGGARAN_TUNGGU_MS = 8_000; // total waktu tunggu (backoff) yang boleh dihabiskan satu chat, lintas model
 
 /** Tool yang hanya menampilkan sesuatu; bila jawaban teks sudah ada, giliran bisa langsung selesai. */
 const TOOL_AKHIR = new Set(['usulkan_rencana']);
@@ -65,6 +69,8 @@ const STATUS_TOOL: Record<string, string> = {
   cari_destinasi: 'Tripy lagi nyari tempat…',
   detail_destinasi: 'Ngecek detail tempatnya…',
   usulkan_rencana: 'Nyusun rencana…',
+  cek_cuaca: 'Tripy lagi ngecek cuaca…',
+  cari_info_umum: 'Tripy lagi nyari info terbaru…',
 };
 const STATUS_TOOL_LAIN = 'Memproses…';
 const STATUS_JAWAB = 'Nyusun jawaban…';
@@ -86,16 +92,46 @@ function pesanDari(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** Error sementara yang layak diulang: limit/overload, atau gangguan jaringan/stream tanpa status HTTP. */
-function dapatDiulang(err: unknown): boolean {
-  const s = statusDari(err);
-  if (s !== undefined) return s === 429 || s === 503;
-  return /incomplete json|fetch failed|econnreset|etimedout|socket|terminated|network/i.test(pesanDari(err));
+function namaErrorDari(err: unknown): string {
+  return err instanceof Error ? err.name : '';
 }
 
-/** Membaca "Please retry in 46.9s" dari pesan error Gemini (dalam milidetik). */
+function adalahTimeoutError(err: unknown): boolean {
+  const nama = namaErrorDari(err);
+  if (nama === 'TimeoutError' || nama === 'AbortError') return true;
+  return /timed?\s*out|etimedout|aborted due to timeout|operation was aborted/i.test(pesanDari(err));
+}
+
+/** Error sementara atau model tidak valid yang layak diulang/fallback: limit, overload/gateway (502/503/504), 404 (model pensiun), timeout, atau gangguan jaringan. */
+function dapatDiulang(err: unknown): boolean {
+  const s = statusDari(err);
+  if (s !== undefined) return s === 404 || s === 429 || s === 502 || s === 503 || s === 504;
+  if (adalahTimeoutError(err)) return true;
+  return /incomplete json|fetch failed|econnreset|etimedout|socket|terminated|network|not found/i.test(pesanDari(err));
+}
+
+/** Membaca durasi tunda/retry dari pesan error Gemini atau RPC RetryInfo (dalam milidetik). */
 export function tundaDariError(err: unknown): number | undefined {
-  const m = /retry in ([\d.]+)\s*s/i.exec(pesanDari(err));
+  const p = pesanDari(err);
+  // Format JSON RPC: "retryDelay": "68791s"
+  const mDelay = /retryDelay"?\s*:\s*"?([\d.]+)s/i.exec(p);
+  if (mDelay) {
+    const detik = Number(mDelay[1]);
+    if (Number.isFinite(detik) && detik > 0) return Math.ceil(detik * 1000);
+  }
+
+  // Format jam/menit/detik: "Please retry in 19h30m31.96s"
+  const mHms = /retry in\s+(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/i.exec(p);
+  if (mHms && (mHms[1] || mHms[2] || mHms[3])) {
+    const jam = Number(mHms[1] || 0);
+    const menit = Number(mHms[2] || 0);
+    const detik = Number(mHms[3] || 0);
+    const totalMs = (jam * 3600 + menit * 60 + detik) * 1000;
+    if (Number.isFinite(totalMs) && totalMs > 0) return Math.ceil(totalMs);
+  }
+
+  // Format standar: "Please retry in 46.9s"
+  const m = /retry in ([\d.]+)\s*s/i.exec(p);
   if (!m) return undefined;
   const detik = Number(m[1]);
   return Number.isFinite(detik) ? Math.ceil(detik * 1000) : undefined;
@@ -182,11 +218,22 @@ export async function jalankanChat(opsi: OpsiChat): Promise<void> {
 
           const tunda = tundaDariError(err);
           const tundaEfektif = tunda ?? JEDA_DASAR_MS * 2 ** (percobaan - 1);
+          const status = statusDari(err);
+          const bukanModelValid = status === 404;
+          const timeoutModel = status === undefined && adalahTimeoutError(err);
           const limitPanjang =
-            statusDari(err) === 429 && tunda !== undefined && (tunda > TUNGGU_MAKS_MS || tunda > sisaTunggu);
-          const menyerah = limitPanjang || percobaan >= MAKS_PERCOBAAN || tundaEfektif > sisaTunggu;
+            status === 429 && tunda !== undefined && (tunda > TUNGGU_MAKS_MS || tunda > sisaTunggu);
+          const menyerah =
+            bukanModelValid || timeoutModel || limitPanjang || percobaan >= MAKS_PERCOBAAN || tundaEfektif > sisaTunggu;
           const adaCadangan = idxModel < chain.length - 1;
-          if (menyerah && statusDari(err) === 429) tandaiHabis(chain[idxModel], tunda ?? 15_000);
+          if (menyerah && (status === 429 || bukanModelValid || timeoutModel)) {
+            const lamaSkipMs = bukanModelValid
+              ? 24 * 3600_000
+              : timeoutModel
+                ? 60_000
+                : (tunda ?? 15_000);
+            tandaiHabis(chain[idxModel], lamaSkipMs);
+          }
 
           // Putaran pertama: pindah model langsung. Putaran berikutnya: thought signature terikat ke
           // model, jadi tidak boleh ganti di tengah; bila belum ada teks yang terkirim, ulang giliran
@@ -240,9 +287,19 @@ export async function jalankanChat(opsi: OpsiChat): Promise<void> {
       contents.push({ role: 'model', parts: partsModel });
 
       let adaGalatTool = false;
-      const responsParts: Part[] = panggilan.map((fc) => {
-        emit({ type: 'status', text: STATUS_TOOL[fc.name ?? ''] ?? STATUS_TOOL_LAIN });
-        const hasil = jalankanTool(fc.name ?? '', fc.args, { hariIni: opsi.konteks.hariIni, posisi: opsi.konteks.posisi });
+      const hasilSemua = await Promise.all(
+        panggilan.map(async (fc) => {
+          emit({ type: 'status', text: STATUS_TOOL[fc.name ?? ''] ?? STATUS_TOOL_LAIN });
+          const hasil = await jalankanTool(fc.name ?? '', fc.args, {
+            hariIni: opsi.konteks.hariIni,
+            posisi: opsi.konteks.posisi,
+            tavilyApiKey: opsi.tavilyApiKey,
+            fetchFn: opsi.fetchFn,
+          });
+          return { fc, hasil };
+        }),
+      );
+      const responsParts: Part[] = hasilSemua.map(({ fc, hasil }) => {
         if (hasil.output.error !== undefined) adaGalatTool = true;
         for (const e of hasil.events) {
           if (e.type === 'rencana') adaRencana = true;

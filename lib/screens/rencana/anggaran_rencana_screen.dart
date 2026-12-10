@@ -536,10 +536,10 @@ class _RingkasanCard extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: aksen.withValues(alpha: 0.35)),
+        border: Border.all(color: aksen.withOpacity(0.35)),
         boxShadow: [
           BoxShadow(
-            color: aksen.withValues(alpha: 0.12),
+            color: aksen.withOpacity(0.12),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -565,7 +565,7 @@ class _RingkasanCard extends StatelessWidget {
                   padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: aksen.withValues(alpha: 0.16),
+                    color: aksen.withOpacity(0.16),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -703,7 +703,7 @@ class _StatBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: w.gelap
-            ? Colors.black.withValues(alpha: 0.18)
+            ? Colors.black.withOpacity(0.18)
             : const Color(0xFFEAF5F0),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: w.garis),
@@ -833,7 +833,7 @@ class _BarisKategori extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: meta.warna.withValues(alpha: 0.16),
+            color: meta.warna.withOpacity(0.16),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(meta.ikon, color: meta.warna, size: 20),
@@ -940,7 +940,7 @@ class _RiwayatSection extends StatelessWidget {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _mint.withValues(alpha: 0.14),
+                  color: _mint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -1048,7 +1048,7 @@ class _ItemPengeluaran extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: meta.warna.withValues(alpha: 0.16),
+                color: meta.warna.withOpacity(0.16),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(meta.ikon, color: meta.warna, size: 22),
@@ -1445,7 +1445,7 @@ class _SheetPengeluaranState extends State<_SheetPengeluaran> {
                     ),
                     label: Text(k),
                     selected: _kategori == k,
-                    selectedColor: _mint.withValues(alpha: 0.22),
+                    selectedColor: _mint.withOpacity(0.22),
                     backgroundColor: w.kaca,
                     side: BorderSide(
                       color: _kategori == k ? _mint : w.garis,

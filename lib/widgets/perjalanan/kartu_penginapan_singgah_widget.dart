@@ -55,7 +55,7 @@ class _KartuPenginapanSinggahWidgetState
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +65,7 @@ class _KartuPenginapanSinggahWidgetState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -98,12 +98,12 @@ class _KartuPenginapanSinggahWidgetState
                   child: ChoiceChip(
                     label: Text(tipe),
                     selected: aktif,
-                    selectedColor: accentMint.withValues(alpha: 0.22),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accentMint.withOpacity(0.22),
+                    backgroundColor: Colors.white.withOpacity(0.06),
                     side: BorderSide(
                       color: aktif
                           ? accentMint
-                          : Colors.white.withValues(alpha: 0.14),
+                          : Colors.white.withOpacity(0.14),
                     ),
                     labelStyle: TextStyle(
                       color: aktif ? accentMint : const Color(0xFFE2E8F0),
@@ -126,13 +126,13 @@ class _KartuPenginapanSinggahWidgetState
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
                 color: isFav
-                    ? accentMint.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.05),
+                    ? accentMint.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(
                   color: isFav
-                      ? accentMint.withValues(alpha: 0.4)
-                      : Colors.white.withValues(alpha: 0.09),
+                      ? accentMint.withOpacity(0.4)
+                      : Colors.white.withOpacity(0.09),
                 ),
               ),
               child: Column(

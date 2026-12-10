@@ -108,7 +108,7 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: accentMint.withValues(alpha: 0.22)),
+              border: Border.all(color: accentMint.withOpacity(0.22)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,12 +138,12 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                     return ChoiceChip(
                       label: Text(item.kategori),
                       selected: aktif,
-                      selectedColor: accentMint.withValues(alpha: 0.22),
-                      backgroundColor: Colors.white.withValues(alpha: 0.06),
+                      selectedColor: accentMint.withOpacity(0.22),
+                      backgroundColor: Colors.white.withOpacity(0.06),
                       side: BorderSide(
                         color: aktif
                             ? accentMint
-                            : Colors.white.withValues(alpha: 0.14),
+                            : Colors.white.withOpacity(0.14),
                       ),
                       labelStyle: TextStyle(
                         color: aktif ? accentMint : const Color(0xFFE2E8F0),
@@ -171,9 +171,9 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                       );
                     },
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: accentMint.withValues(alpha: 0.12),
+                      backgroundColor: accentMint.withOpacity(0.12),
                       foregroundColor: const Color(0xFFECFDF5),
-                      side: BorderSide(color: accentMint.withValues(alpha: 0.4)),
+                      side: BorderSide(color: accentMint.withOpacity(0.4)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -238,7 +238,7 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                     hintText: 'Tambah spot/destinasi cepat di UI...',
                     hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.06),
+                    fillColor: Colors.white.withOpacity(0.06),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 11,
@@ -246,12 +246,12 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide:
-                      BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                      BorderSide(color: Colors.white.withOpacity(0.14)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide:
-                      BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                      BorderSide(color: Colors.white.withOpacity(0.14)),
                     ),
                   ),
                   onSubmitted: (_) => _tambahDestinasiCepat(),
@@ -261,9 +261,9 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               OutlinedButton(
                 onPressed: _tambahDestinasiCepat,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: accentMint.withValues(alpha: 0.16),
+                  backgroundColor: accentMint.withOpacity(0.16),
                   foregroundColor: accentMint,
-                  side: BorderSide(color: accentMint.withValues(alpha: 0.45)),
+                  side: BorderSide(color: accentMint.withOpacity(0.45)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -288,11 +288,11 @@ class _RingkasanSiapJalanScreenState extends State<RingkasanSiapJalanScreen> {
               decoration: BoxDecoration(
                 color: cardGelap,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                border: Border.all(color: Colors.white.withOpacity(0.1)),
               ),
               child: ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: accentMint.withValues(alpha: 0.16),
+                  backgroundColor: accentMint.withOpacity(0.16),
                   foregroundColor: accentMint,
                   child: Text('$idx'),
                 ),

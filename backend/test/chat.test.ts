@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { jalankanChat, resetKuotaModel, type EventSse } from '../src/ai/chat.js';
+import { jalankanChat, resetKuotaModel, tundaDariError, type EventSse } from '../src/ai/chat.js';
 import { errorStatus, fakeLlm, panggil, teks } from './fakeLlm.js';
 
 const konteks = { hariIni: '2026-10-02', favoritIds: ['d01'], rencana: [] };
@@ -342,5 +342,57 @@ describe('jalankanChat', () => {
     ac.abort();
     const { events } = await jalan(fakeLlm(errorStatus(500)), { signal: ac.signal });
     expect(events).toEqual([]);
+  });
+
+  it('HTTP 404 (model pensiun) langsung pindah ke model cadangan dan dilewati pada chat berikutnya', async () => {
+    const llm = fakeLlm(errorStatus(404), [teks('dari cadangan')]);
+    const { events, tidur } = await jalan(llm, { modelChain: ['model-lama', 'model-aktif'] });
+    expect(tidur).not.toHaveBeenCalled();
+    expect(llm.permintaan.map((r) => r.model)).toEqual(['model-lama', 'model-aktif']);
+    expect(events).toEqual([{ type: 'delta', text: 'dari cadangan' }, { type: 'done' }]);
+
+    const llm2 = fakeLlm([teks('langsung aktif')]);
+    await jalan(llm2, { modelChain: ['model-lama', 'model-aktif'] });
+    expect(llm2.permintaan.map((r) => r.model)).toEqual(['model-aktif']);
+  });
+
+  it('timeout model (AbortError saat klien tidak membatalkan) langsung pindah ke model cadangan', async () => {
+    const abortErr = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'AbortError' });
+    const llm = fakeLlm(abortErr, [teks('cepat dari cadangan')]);
+    const { events, tidur } = await jalan(llm, { modelChain: ['model-lambat', 'model-cepat'] });
+    expect(tidur).not.toHaveBeenCalled();
+    expect(llm.permintaan.map((r) => r.model)).toEqual(['model-lambat', 'model-cepat']);
+    expect(events).toEqual([{ type: 'delta', text: 'cepat dari cadangan' }, { type: 'done' }]);
+  });
+
+  it('tundaDariError membaca format retryDelay RPC dan retry in jam/menit/detik', () => {
+    expect(tundaDariError(new Error('{"retryDelay": "68791s"}'))).toBe(68_791_000);
+    expect(tundaDariError(new Error('Please retry in 19h30m31.5s.'))).toBe((19 * 3600 + 30 * 60 + 31.5) * 1000);
+    expect(tundaDariError(new Error('Please retry in 46.9s'))).toBe(46_900);
+  });
+
+  it('mengirim status khusus saat cek_cuaca berjalan', async () => {
+    const fakeFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('geocoding-api')) {
+        return new Response(
+          JSON.stringify({ results: [{ name: 'Medan', country_code: 'ID', latitude: 3.59, longitude: 98.67 }] }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          timezone: 'Asia/Jakarta',
+          current: { time: '2026-12-10T09:00', temperature_2m: 28, weather_code: 0 },
+          daily: { time: [], weather_code: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_probability_max: [] },
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const llm = fakeLlm([panggil('cek_cuaca', { lokasi: 'Medan' }, 'w1')], [teks('Cuaca Medan cerah 28°C.')]);
+    const { statuses, events } = await jalan(llm, { fetchFn: fakeFetch });
+    expect(statuses).toEqual(['Tripy lagi ngecek cuaca…', 'Nyusun jawaban…']);
+    expect(events).toEqual([{ type: 'delta', text: 'Cuaca Medan cerah 28°C.' }, { type: 'done' }]);
   });
 });

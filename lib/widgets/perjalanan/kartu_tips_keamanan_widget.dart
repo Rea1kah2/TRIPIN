@@ -41,7 +41,7 @@ class _KartuTipsKeamananWidgetState extends State<KartuTipsKeamananWidget> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +51,7 @@ class _KartuTipsKeamananWidgetState extends State<KartuTipsKeamananWidget> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -84,12 +84,12 @@ class _KartuTipsKeamananWidgetState extends State<KartuTipsKeamananWidget> {
                   child: ChoiceChip(
                     label: Text(kat),
                     selected: aktif,
-                    selectedColor: accentMint.withValues(alpha: 0.22),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accentMint.withOpacity(0.22),
+                    backgroundColor: Colors.white.withOpacity(0.06),
                     side: BorderSide(
                       color: aktif
                           ? accentMint
-                          : Colors.white.withValues(alpha: 0.14),
+                          : Colors.white.withOpacity(0.14),
                     ),
                     labelStyle: TextStyle(
                       color: aktif ? accentMint : const Color(0xFFE2E8F0),
@@ -113,20 +113,20 @@ class _KartuTipsKeamananWidgetState extends State<KartuTipsKeamananWidget> {
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: dicek
-                    ? accentMint.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.05),
+                    ? accentMint.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: dicek
-                      ? accentMint.withValues(alpha: 0.35)
-                      : Colors.white.withValues(alpha: 0.09),
+                      ? accentMint.withOpacity(0.35)
+                      : Colors.white.withOpacity(0.09),
                 ),
               ),
               child: CheckboxListTile(
                 value: dicek,
                 activeColor: accentMint,
                 checkColor: const Color(0xFF06201C),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                side: BorderSide(color: Colors.white.withOpacity(0.45)),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 title: Row(
                   children: [
@@ -137,7 +137,7 @@ class _KartuTipsKeamananWidgetState extends State<KartuTipsKeamananWidget> {
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: dicek
-                              ? const Color(0xFFA7F3D0).withValues(alpha: 0.72)
+                              ? const Color(0xFFA7F3D0).withOpacity(0.72)
                               : const Color(0xFFF8FAFC),
                           decoration: dicek
                               ? TextDecoration.lineThrough
@@ -154,7 +154,7 @@ class _KartuTipsKeamananWidgetState extends State<KartuTipsKeamananWidget> {
                       ),
                       decoration: BoxDecoration(
                         color: (isUtama ? accentAmber : accentMint)
-                            .withValues(alpha: 0.15),
+                            .withOpacity(0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(

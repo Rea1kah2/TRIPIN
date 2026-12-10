@@ -59,7 +59,7 @@ class _KartuEvaluasiPascaTripWidgetState
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentMint.withValues(alpha: 0.25)),
+        border: Border.all(color: accentMint.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +69,7 @@ class _KartuEvaluasiPascaTripWidgetState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accentMint.withValues(alpha: 0.14),
+                  color: accentMint.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -102,12 +102,12 @@ class _KartuEvaluasiPascaTripWidgetState
                   child: ChoiceChip(
                     label: Text(kat),
                     selected: aktif,
-                    selectedColor: accentMint.withValues(alpha: 0.22),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accentMint.withOpacity(0.22),
+                    backgroundColor: Colors.white.withOpacity(0.06),
                     side: BorderSide(
                       color: aktif
                           ? accentMint
-                          : Colors.white.withValues(alpha: 0.14),
+                          : Colors.white.withOpacity(0.14),
                     ),
                     labelStyle: TextStyle(
                       color: aktif ? accentMint : const Color(0xFFE2E8F0),
@@ -129,20 +129,20 @@ class _KartuEvaluasiPascaTripWidgetState
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: selesai
-                    ? accentMint.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.05),
+                    ? accentMint.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: selesai
-                      ? accentMint.withValues(alpha: 0.35)
-                      : Colors.white.withValues(alpha: 0.09),
+                      ? accentMint.withOpacity(0.35)
+                      : Colors.white.withOpacity(0.09),
                 ),
               ),
               child: CheckboxListTile(
                 value: selesai,
                 activeColor: accentMint,
                 checkColor: const Color(0xFF06201C),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                side: BorderSide(color: Colors.white.withOpacity(0.45)),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 title: Text(
                   item.tugas,
@@ -150,7 +150,7 @@ class _KartuEvaluasiPascaTripWidgetState
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                     color: selesai
-                        ? const Color(0xFFA7F3D0).withValues(alpha: 0.72)
+                        ? const Color(0xFFA7F3D0).withOpacity(0.72)
                         : const Color(0xFFF8FAFC),
                     decoration: selesai
                         ? TextDecoration.lineThrough
@@ -188,7 +188,7 @@ class _KartuEvaluasiPascaTripWidgetState
                     hintText: 'Tulis kesan singkat atau highlight perjalanan...',
                     hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.06),
+                    fillColor: Colors.white.withOpacity(0.06),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
@@ -196,13 +196,13 @@ class _KartuEvaluasiPascaTripWidgetState
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.14),
+                        color: Colors.white.withOpacity(0.14),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.14),
+                        color: Colors.white.withOpacity(0.14),
                       ),
                     ),
                   ),
@@ -213,9 +213,9 @@ class _KartuEvaluasiPascaTripWidgetState
               OutlinedButton(
                 onPressed: _simpanRefleksi,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: accentAmber.withValues(alpha: 0.16),
+                  backgroundColor: accentAmber.withOpacity(0.16),
                   foregroundColor: accentAmber,
-                  side: BorderSide(color: accentAmber.withValues(alpha: 0.45)),
+                  side: BorderSide(color: accentAmber.withOpacity(0.45)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -237,9 +237,9 @@ class _KartuEvaluasiPascaTripWidgetState
               width: double.infinity,
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: accentAmber.withValues(alpha: 0.12),
+                color: accentAmber.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: accentAmber.withValues(alpha: 0.35)),
+                border: Border.all(color: accentAmber.withOpacity(0.35)),
               ),
               child: Text(
                 'Kesan tersimpan: $_ringkasanRefleksi',
