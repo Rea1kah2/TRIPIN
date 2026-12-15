@@ -1,13 +1,22 @@
 
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../data/dummy_destinasi.dart';
 import '../data/dummy_kategori.dart';
 import '../models/destinasi.dart';
 import '../models/kategori.dart';
 import '../services/local_storage_service.dart';
+import '../services/user_sync_service.dart';
 
 class DestinasiProvider extends ChangeNotifier {
-  final LocalStorageService _storage = LocalStorageService();
+  final LocalStorageService _storage;
+  final UserSyncService? _sync;
+
+  DestinasiProvider({
+    LocalStorageService? storage,
+    UserSyncService? sync,
+  })  : _storage = storage ?? LocalStorageService(),
+        _sync = sync;
 
   List<Destinasi> _daftarDestinasi = List.from(dummyDestinasiList);
   final List<Kategori> daftarKategori = dummyKategoriList;
@@ -94,6 +103,26 @@ class DestinasiProvider extends ChangeNotifier {
     _sedangMemuat = false;
     isLoading = false;
     notifyListeners();
+
+    if (_sync != null && targetUserId != null && targetUserId.isNotEmpty) {
+      unawaited(_sinkronDariCloud(targetUserId, generasi));
+    }
+  }
+
+  Future<void> _sinkronDariCloud(String userId, int generasi) async {
+    final cloud = await _sync?.muatDataUser(userId);
+    if (cloud == null || _disposed || generasi != _generasi || _userId != userId) return;
+
+    _daftarDestinasi = dummyDestinasiList
+        .map((d) => d.copyWith(isFavorit: cloud.favoritIds.contains(d.id)))
+        .toList();
+    _riwayatUserId = userId;
+    _riwayatKunjungan = Map<String, DateTime>.from(cloud.riwayatKunjungan);
+
+    await _storage.simpanFavoritIds(cloud.favoritIds, userId: userId);
+    await _storage.simpanRiwayatKunjungan(userId, _riwayatKunjungan);
+
+    if (!_disposed && generasi == _generasi) notifyListeners();
   }
 
   // Memuat riwayat berdasarkan akun pengguna.
@@ -127,6 +156,9 @@ class DestinasiProvider extends ChangeNotifier {
       userId,
       _riwayatKunjungan,
     );
+    if (_sync != null) {
+      unawaited(_sync.simpanRiwayat(userId, _riwayatKunjungan));
+    }
 
     if (!_disposed) notifyListeners();
   }
@@ -146,6 +178,9 @@ class DestinasiProvider extends ChangeNotifier {
       userId,
       _riwayatKunjungan,
     );
+    if (_sync != null) {
+      unawaited(_sync.simpanRiwayat(userId, _riwayatKunjungan));
+    }
 
     if (!_disposed) notifyListeners();
   }
@@ -216,5 +251,8 @@ class DestinasiProvider extends ChangeNotifier {
         .toSet();
 
     _storage.simpanFavoritIds(favoritIds, userId: _userId);
+    if (_sync != null && _userId != null && _userId!.isNotEmpty) {
+      unawaited(_sync.simpanFavorit(_userId!, favoritIds));
+    }
   }
 }

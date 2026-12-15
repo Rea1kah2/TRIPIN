@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/checklist_item.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/local_storage_service.dart';
+import '../../services/user_sync_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/radii.dart';
 import '../../theme/typography.dart';
@@ -38,6 +40,14 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     }
   }
 
+  UserSyncService? _bacaSyncAman(BuildContext context) {
+    try {
+      return context.read<UserSyncService>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -50,16 +60,38 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
 
   Future<void> _muatChecklist() async {
     final targetUser = _userId;
+    final sync = _bacaSyncAman(context);
     final dimuat = await _storage.muatChecklist(userId: targetUser);
     if (!mounted || targetUser != _userId) return;
     setState(() {
       _items = dimuat;
       _memuat = false;
     });
+
+    if (sync != null && targetUser != null && targetUser.isNotEmpty) {
+      unawaited(_sinkronChecklistCloud(sync, targetUser));
+    }
+  }
+
+  Future<void> _sinkronChecklistCloud(UserSyncService sync, String userId) async {
+    final cloud = await sync.muatDataUser(userId);
+    if (cloud == null || !mounted || userId != _userId) return;
+
+    if (cloud.checklistInitialized) {
+      await _storage.simpanChecklist(cloud.checklist, userId: userId);
+      if (!mounted || userId != _userId) return;
+      setState(() => _items = cloud.checklist);
+    } else {
+      await sync.simpanChecklist(userId, _items);
+    }
   }
 
   Future<void> _simpan() async {
     await _storage.simpanChecklist(_items, userId: _userId);
+    final sync = mounted ? _bacaSyncAman(context) : null;
+    if (sync != null && _userId != null && _userId!.isNotEmpty) {
+      unawaited(sync.simpanChecklist(_userId!, _items));
+    }
   }
 
   Future<void> _tambahBarang() async {

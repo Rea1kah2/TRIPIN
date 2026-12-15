@@ -9,6 +9,7 @@ export '../services/auth_repository.dart' show maksPercobaanGagal, durasiKunci, 
 /// Status akun untuk UI. Penyimpanan dan aturan keamanan ada di [AuthRepository].
 class AuthProvider with ChangeNotifier {
   final AuthRepository _repo;
+  VoidCallback? onLogout;
 
   User? currentUser;
   bool isLoading = true;
@@ -19,6 +20,7 @@ class AuthProvider with ChangeNotifier {
     LocalStorageService? storage,
     PasswordHasher? hasher,
     DateTime Function()? sekarang,
+    this.onLogout,
   }) : _repo = repository ?? LocalAuthRepository(storage: storage, hasher: hasher, sekarang: sekarang);
 
   bool get isLoggedIn => currentUser != null;
@@ -48,6 +50,15 @@ class AuthProvider with ChangeNotifier {
   void logout() {
     currentUser = null;
     _repo.keluar();
+    onLogout?.call();
+    notifyListeners();
+  }
+
+  /// Dipanggil bila verifikasi token latar belakang menemukan sesi sudah tidak valid (401).
+  void paksaKeluar() {
+    if (currentUser == null) return;
+    currentUser = null;
+    onLogout?.call();
     notifyListeners();
   }
 }
