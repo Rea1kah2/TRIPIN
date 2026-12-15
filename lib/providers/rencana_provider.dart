@@ -1,13 +1,22 @@
 
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/dummy_rencana.dart';
 import '../models/rencana_perjalanan.dart';
 import '../models/pengeluaran.dart';
 import '../services/local_storage_service.dart';
+import '../services/user_sync_service.dart';
 
 class RencanaProvider extends ChangeNotifier {
-  final LocalStorageService _storage = LocalStorageService();
+  final LocalStorageService _storage;
+  final UserSyncService? _sync;
+
+  RencanaProvider({
+    LocalStorageService? storage,
+    UserSyncService? sync,
+  })  : _storage = storage ?? LocalStorageService(),
+        _sync = sync;
 
   List<RencanaPerjalanan> _daftarRencana = [];
   bool isLoading = true;
@@ -61,6 +70,33 @@ class RencanaProvider extends ChangeNotifier {
     _sedangMemuat = false;
     isLoading = false;
     notifyListeners();
+
+    if (_sync != null && targetUserId != null && targetUserId.isNotEmpty) {
+      unawaited(_sinkronDariCloud(targetUserId, generasi));
+    }
+  }
+
+  /// Sinkronisasi latar belakang dengan aturan "Server Wins":
+  /// akun yang sudah terinisialisasi di Neon tidak pernah ditimpa data dummy perangkat baru.
+  Future<void> _sinkronDariCloud(String userId, int generasi) async {
+    final cloud = await _sync?.muatDataUser(userId);
+    if (cloud == null || _disposed || generasi != _generasi || _userId != userId) return;
+
+    if (cloud.rencanaInitialized) {
+      _daftarRencana = List<RencanaPerjalanan>.from(cloud.rencana);
+      await _storage.simpanRencana(_daftarRencana, userId: userId);
+      if (!_disposed && generasi == _generasi) notifyListeners();
+    } else {
+      // Akun baru di Neon: unggah rencana awal sekali untuk menandai inisialisasi.
+      await _sync?.simpanRencana(userId, _daftarRencana);
+    }
+  }
+
+  void _simpanSemua() {
+    _storage.simpanRencana(_daftarRencana, userId: _userId);
+    if (_sync != null && _userId != null && _userId!.isNotEmpty) {
+      unawaited(_sync.simpanRencana(_userId!, _daftarRencana));
+    }
   }
 
   RencanaPerjalanan? getById(String id) {
@@ -73,7 +109,7 @@ class RencanaProvider extends ChangeNotifier {
   void tambahRencana(RencanaPerjalanan rencana) {
     _daftarRencana.add(rencana);
     notifyListeners();
-    _storage.simpanRencana(_daftarRencana, userId: _userId);
+    _simpanSemua();
   }
 
   void perbaruiRencana(RencanaPerjalanan rencana) {
@@ -82,13 +118,13 @@ class RencanaProvider extends ChangeNotifier {
 
     _daftarRencana[index] = rencana;
     notifyListeners();
-    _storage.simpanRencana(_daftarRencana, userId: _userId);
+    _simpanSemua();
   }
 
   void hapusRencana(String id) {
     _daftarRencana.removeWhere((r) => r.id == id);
     notifyListeners();
-    _storage.simpanRencana(_daftarRencana, userId: _userId);
+    _simpanSemua();
   }
 
   void tambahDestinasiKeRencana(String rencanaId, String destinasiId) {

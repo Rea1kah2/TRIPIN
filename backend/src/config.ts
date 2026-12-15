@@ -9,6 +9,10 @@ export interface Config {
   geminiFallbackModels: string[];
   /** Opsional: bila diisi, cari_info_umum memakai Tavily untuk pencarian web real-time sebelum fallback ke Wikipedia. */
   tavilyApiKey?: string;
+  /** Connection string PostgreSQL (Neon). Jika kosong, fitur auth/sync mengembalikan 503 namun Tripy AI tetap jalan. */
+  databaseUrl?: string;
+  /** Kunci rahasia penandatangan token sesi (min. 32 karakter). */
+  authSecret?: string;
   appKey: string;
   rateLimitPerMinute: number;
 }
@@ -40,6 +44,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     geminiModel: modelUtama,
     geminiFallbackModels: [...new Set(fallbacks)],
     tavilyApiKey: (env.TAVILY_API_KEY ?? '').trim(),
+    databaseUrl: (env.DATABASE_URL ?? '').trim(),
+    authSecret: (env.AUTH_SECRET ?? '').trim(),
     appKey: env.APP_KEY ?? '',
     rateLimitPerMinute: Number(env.RATE_LIMIT_PER_MINUTE ?? 20),
   };
