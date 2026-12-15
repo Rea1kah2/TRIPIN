@@ -24,7 +24,18 @@ Melalui TRIPIN, pengguna dapat menjelajahi destinasi wisata berdasarkan beberapa
 * Target pengguna: wisatawan lokal maupun pendatang yang ingin berlibur di Sumatera Utara.
 * Masalah yang diselesaikan: informasi wisata tersebar di banyak sumber, pengguna sulit memilih destinasi, dan sulit menyusun rencana perjalanan.
 * Konten: destinasi nyata dalam 5 kategori.
-
+![img.png](img.png)
+![img_1.png](img_1.png)
+![img_2.png](img_2.png)
+![img_3.png](img_3.png)
+![img_4.png](img_4.png)
+![img_5.png](img_5.png)
+![img_6.png](img_6.png)
+![img_7.png](img_7.png)
+![img_8.png](img_8.png)
+![img_9.png](img_9.png)
+![img_10.png](img_10.png)
+* 
 2. Tujuan Aplikasi
 
 Tujuan pengembangan aplikasi TRIPIN adalah:
