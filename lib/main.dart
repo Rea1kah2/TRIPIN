@@ -33,7 +33,7 @@ void main() {
 class TripinApp extends StatefulWidget {
   final bool gunakanCloud;
 
-  const TripinApp({super.key, this.gunakanCloud = true});
+  const TripinApp({super.key, this.gunakanCloud = false});
 
   @override
   State<TripinApp> createState() => _TripinAppState();
