@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -37,6 +38,7 @@ String jarakTeks(BuildContext context, Destinasi d) {
       : '${d.location} · ${formatJarak(jarak)} dari kamu$perkiraan';
 }
 
+/// Mengambil ID pengguna dengan aman.
 String? _watchUserIdAman(BuildContext context) {
   try {
     return context.watch<AuthProvider>().currentUser?.id;
@@ -278,10 +280,6 @@ class DetailDestinasiScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            _ChipStatusKunjungan(
-                              destinasiId: destinasi.id,
-                              namaDestinasi: destinasi.name,
-                            ),
                           ],
                         ),
 
@@ -352,6 +350,14 @@ class DetailDestinasiScreen extends StatelessWidget {
                       height: 1.55,
                       fontSize: 15,
                     ),
+                  ),
+
+                  // Tombol status kunjungan.
+                  const SizedBox(height: 16),
+
+                  _ChipStatusKunjungan(
+                    destinasiId: destinasi.id,
+                    namaDestinasi: destinasi.name,
                   ),
 
                   const SizedBox(height: 20),
@@ -444,7 +450,8 @@ class _ChipStatusKunjungan extends StatefulWidget {
   });
 
   @override
-  State<_ChipStatusKunjungan> createState() => _ChipStatusKunjunganState();
+  State<_ChipStatusKunjungan> createState() =>
+      _ChipStatusKunjunganState();
 }
 
 class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
@@ -453,8 +460,12 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
   String _formatRingkas(DateTime t) =>
       '${t.day.toString().padLeft(2, '0')}/${t.month.toString().padLeft(2, '0')}/${t.year}';
 
-  Future<void> _handleToggle(String? userId, DestinasiProvider provider) async {
+  Future<void> _handleToggle(
+      String? userId,
+      DestinasiProvider provider,
+      ) async {
     if (_menyimpan) return;
+
     if (userId == null) {
       showAppSnackbar(
         context,
@@ -462,13 +473,17 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
       );
       return;
     }
+
     setState(() => _menyimpan = true);
+
     try {
       final statusBaru = await provider.toggleKunjungan(
         userId,
         widget.destinasiId,
       );
+
       if (!mounted) return;
+
       showAppSnackbar(
         context,
         statusBaru
@@ -477,13 +492,16 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
       );
     } catch (_) {
       if (!mounted) return;
+
       showAppSnackbar(
         context,
         'Gagal memperbarui status kunjungan.',
         isError: true,
       );
     } finally {
-      if (mounted) setState(() => _menyimpan = false);
+      if (mounted) {
+        setState(() => _menyimpan = false);
+      }
     }
   }
 
@@ -496,8 +514,10 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
 
     final sudahDikunjungi =
         userId != null && provider.sudahDikunjungi(widget.destinasiId);
-    final tanggal =
-    sudahDikunjungi ? provider.tanggalKunjungan(widget.destinasiId) : null;
+
+    final tanggal = sudahDikunjungi
+        ? provider.tanggalKunjungan(widget.destinasiId)
+        : null;
 
     final label = _menyimpan
         ? 'Menyimpan…'
@@ -513,7 +533,10 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
       child: PressableScale(
         onTap: () => _handleToggle(userId, provider),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
           decoration: BoxDecoration(
             color: sudahDikunjungi
                 ? scheme.primary.withOpacity(0.16)
@@ -533,8 +556,9 @@ class _ChipStatusKunjunganState extends State<_ChipStatusKunjungan> {
                     ? Icons.check_circle_rounded
                     : Icons.check_circle_outline_rounded,
                 size: 16,
-                color:
-                sudahDikunjungi ? scheme.primary : tripin.textSecondary,
+                color: sudahDikunjungi
+                    ? scheme.primary
+                    : tripin.textSecondary,
               ),
               const SizedBox(width: 6),
               Flexible(

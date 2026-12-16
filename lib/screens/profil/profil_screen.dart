@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -29,46 +30,54 @@ class ProfilScreen extends StatelessWidget {
 
     final menuItems = [
       (
-        icon: Icons.map_outlined,
-        label: 'Rencana Perjalanan Saya',
-        onTap: () => Navigator.pushNamed(context, AppRoutes.rencanaList),
+      icon: Icons.map_outlined,
+      label: 'Rencana Perjalanan Saya',
+      onTap: () => Navigator.pushNamed(context, AppRoutes.rencanaList),
       ),
       (
-        icon: Icons.checklist_rounded,
-        label: 'Checklist Persiapan',
-        onTap: () => Navigator.pushNamed(context, AppRoutes.checklist),
+      icon: Icons.checklist_rounded,
+      label: 'Checklist Persiapan',
+      onTap: () => Navigator.pushNamed(context, AppRoutes.checklist),
       ),
       (
-        icon: Icons.history_rounded,
-        label: 'Riwayat Destinasi',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const KreditFotoScreen()),
+      icon: Icons.history_rounded,
+      label: 'Riwayat Destinasi',
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const RiwayatDestinasiScreen(),
         ),
+      ),
       ),
       (
       icon: Icons.info_outline_rounded,
       label: 'Tentang Aplikasi',
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const TentangAplikasiScreen()),
+        MaterialPageRoute(
+          builder: (_) => const TentangAplikasiScreen(),
+        ),
       ),
       ),
       (
-        icon: Icons.favorite_border,
-        label: 'Destinasi Favorit',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const FavoritScreen()),
+      icon: Icons.favorite_border,
+      label: 'Destinasi Favorit',
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const FavoritScreen(),
         ),
       ),
+      ),
       (
-        icon: Icons.photo_library_outlined,
-        label: 'Kredit Foto',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const KreditFotoScreen()),
+      icon: Icons.photo_library_outlined,
+      label: 'Kredit Foto',
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const KreditFotoScreen(),
         ),
+      ),
       ),
     ];
 
@@ -135,7 +144,7 @@ class ProfilScreen extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // Grup menu perjalanan & pustaka dalam satu GlassPanel terpadu
+          // Grup menu perjalanan & pustaka
           GlassPanel(
             radius: Radii.lg,
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -178,7 +187,7 @@ class ProfilScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'TRIPIN adalah aplikasi discovery & perencana wisata Sumatera Utara. '
-                  'Dibangun sebagai tugas kelompok mata kuliah Pemrograman Mobile.',
+                      'Dibangun sebagai tugas kelompok mata kuliah Pemrograman Mobile.',
                   style: TextStyle(
                     color: tripin.textSecondary,
                     height: 1.45,
@@ -202,7 +211,7 @@ class ProfilScreen extends StatelessWidget {
               Navigator.pushNamedAndRemoveUntil(
                 context,
                 AppRoutes.login,
-                (route) => false,
+                    (route) => false,
               );
             },
           ),
@@ -269,7 +278,9 @@ class _TampilanTile extends StatelessWidget {
               ],
               selected: {tema.themeMode},
               onSelectionChanged: (pilihan) {
-                context.read<ThemeProvider>().setThemeMode(pilihan.first);
+                context.read<ThemeProvider>().setThemeMode(
+                  pilihan.first,
+                );
               },
             ),
           ),
@@ -312,15 +323,16 @@ class _TampilanTile extends StatelessWidget {
 
           Slider(
             value: tema.glassIntensity,
-            semanticFormatterCallback: (v) => '${(v * 100).round()} persen',
+            semanticFormatterCallback: (v) =>
+            '${(v * 100).round()} persen',
             onChanged: tema.reduceTransparency
                 ? null
                 : (v) {
-                    context.read<ThemeProvider>().setGlassIntensity(
-                          v,
-                          simpan: false,
-                        );
-                  },
+              context.read<ThemeProvider>().setGlassIntensity(
+                v,
+                simpan: false,
+              );
+            },
             onChangeEnd: (_) {
               context.read<ThemeProvider>().simpanGlassIntensity();
             },
