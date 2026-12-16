@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,25 +16,30 @@ import '../../widgets/kategori_chip.dart';
 import '../../widgets/keadaan_kosong.dart';
 import '../../widgets/pressable_scale.dart';
 import '../../widgets/rencana_card.dart';
+import '../../widgets/perjalanan/pengingat_perjalanan_card.dart';
 
 class DaftarRencanaScreen extends StatefulWidget {
   const DaftarRencanaScreen({super.key});
 
   @override
-  State<DaftarRencanaScreen> createState() => _DaftarRencanaScreenState();
+  State<DaftarRencanaScreen> createState() =>
+      _DaftarRencanaScreenState();
 }
 
 class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
-  /// null = tampilkan semua status.
+  // null = tampilkan semua status.
   StatusRencana? _statusTerpilih;
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RencanaProvider>();
     final semua = provider.daftarRencana;
+
     final daftar = _statusTerpilih == null
         ? semua
-        : semua.where((r) => statusRencana(r) == _statusTerpilih).toList();
+        : semua
+        .where((r) => statusRencana(r) == _statusTerpilih)
+        .toList();
 
     return GlassScaffold(
       appBar: GlassAppBar(
@@ -45,7 +51,10 @@ class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
               Icons.checklist_rounded,
               color: context.colors.primary,
             ),
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.checklist),
+            onPressed: () => Navigator.pushNamed(
+              context,
+              AppRoutes.checklist,
+            ),
           ),
         ],
       ),
@@ -57,7 +66,10 @@ class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
               button: true,
               label: 'Checklist Persiapan Perjalanan',
               child: PressableScale(
-                onTap: () => Navigator.pushNamed(context, AppRoutes.checklist),
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.checklist,
+                ),
                 child: GlassPanel(
                   radius: Radii.lg,
                   padding: const EdgeInsets.symmetric(
@@ -124,7 +136,9 @@ class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: SemuaChip(
                       selected: _statusTerpilih == null,
-                      onTap: () => setState(() => _statusTerpilih = null),
+                      onTap: () {
+                        setState(() => _statusTerpilih = null);
+                      },
                     ),
                   ),
                   for (final status in StatusRencana.values)
@@ -133,7 +147,9 @@ class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
                       child: PilihanChip(
                         label: status.label,
                         selected: _statusTerpilih == status,
-                        onTap: () => setState(() => _statusTerpilih = status),
+                        onTap: () {
+                          setState(() => _statusTerpilih = status);
+                        },
                       ),
                     ),
                 ],
@@ -145,10 +161,14 @@ class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
             child: semua.isNotEmpty && daftar.isEmpty
                 ? KeadaanKosong(
               ikon: Icons.event_busy_outlined,
-              judul: 'Tidak ada rencana ${_statusTerpilih!.label.toLowerCase()}',
-              pesan: 'Coba pilih status lain untuk melihat rencana lainnya.',
+              judul:
+              'Tidak ada rencana ${_statusTerpilih!.label.toLowerCase()}',
+              pesan:
+              'Coba pilih status lain untuk melihat rencana lainnya.',
               labelAksi: 'Tampilkan semua',
-              onAksi: () => setState(() => _statusTerpilih = null),
+              onAksi: () {
+                setState(() => _statusTerpilih = null);
+              },
             )
                 : daftar.isEmpty
                 ? KeadaanKosong(
@@ -185,22 +205,35 @@ class _DaftarRencanaScreenState extends State<DaftarRencanaScreen> {
                         color: context.colors.onError,
                       ),
                     ),
-                    confirmDismiss: (_) => showConfirmDeleteDialog(
-                      context,
-                      judul: rencana.judul,
-                    ),
+                    confirmDismiss: (_) =>
+                        showConfirmDeleteDialog(
+                          context,
+                          judul: rencana.judul,
+                        ),
                     onDismissed: (_) {
                       provider.hapusRencana(rencana.id);
-                      showAppSnackbar(context, 'Rencana dihapus');
-                    },
-                    child: RencanaCard(
-                      rencana: rencana,
-                      jumlahDestinasi: rencana.daftarDestinasiId.length,
-                      onTap: () => Navigator.pushNamed(
+                      showAppSnackbar(
                         context,
-                        AppRoutes.rencanaDetail,
-                        arguments: rencana.id,
-                      ),
+                        'Rencana dihapus',
+                      );
+                    },
+                    child: Column(
+                      children: [
+                        PengingatPerjalananCard(
+                          judul: rencana.judul,
+                          tanggalMulai: rencana.tanggalMulai,
+                        ),
+                        RencanaCard(
+                          rencana: rencana,
+                          jumlahDestinasi:
+                          rencana.daftarDestinasiId.length,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.rencanaDetail,
+                            arguments: rencana.id,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 );
